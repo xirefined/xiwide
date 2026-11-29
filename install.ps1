@@ -1,8 +1,8 @@
 # Builds and tests xiwide (build.sh, through WSL), then copies the addon and its DLL into Ashita's addons\xiwide.
 # Load or reload it in game afterwards: /addon reload xiwide
-#   .\install.ps1 [-Ashita <ashita folder>] [-SkipBuild]
+#   .\install.ps1 [-Ashita <ashita folder>] [-Windower <Windower folder>] [-SkipBuild]
 # The Ashita folder defaults to XIWIDE_ASHITA, from the environment or local.env (not committed).
-param([string]$Ashita = $env:XIWIDE_ASHITA, [switch]$SkipBuild)
+param([string]$Ashita = $env:XIWIDE_ASHITA, [string]$Windower = '', [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $local = Join-Path $here 'local.env'
@@ -24,3 +24,9 @@ $dest = Join-Path $Ashita 'addons\xiwide'
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item $lua, (Join-Path $here 'addon\xiupdate.lua'), (Join-Path $here 'addon\xireport.lua'), $dll $dest
 "installed xiwide $ver in $dest"
+if ($Windower) {   # (Windower 4: its front file and the Lua-module DLL, in Windower\addons\xiwide)
+    $wdest = Join-Path $Windower 'addons\xiwide'
+    New-Item -ItemType Directory -Force $wdest | Out-Null
+    Copy-Item (Join-Path $here 'windower\xiwide\xiwide.lua'), (Join-Path $here "build\xiwide-$ver-windower.dll") $wdest
+    "installed xiwide $ver for Windower in $wdest"
+}

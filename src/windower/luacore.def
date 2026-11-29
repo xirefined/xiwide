@@ -1,0 +1,12 @@
+; The Lua 5.1 functions xiwide's Windower module calls, as Windower's LuaCore.dll exports them (the module is linked
+; against an import library made from this file by build.sh: i686-w64-mingw32-dlltool; nothing of Windower's is in
+; the repository).
+LIBRARY LuaCore.dll
+EXPORTS
+lua_toboolean
+lua_pushnumber
+lua_pushinteger
+lua_createtable
+lua_rawseti
+luaL_register
+luaL_optinteger

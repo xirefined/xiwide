@@ -79,8 +79,10 @@ static int32_t g_call_rel[AS_CALLS];
 static int g_ncall;
 static float g_bb_aspect;         // the back buffer's width / height
 static double g_built, g_built_fixed;
+static float g_asked;             // the aspect the game last asked its builder for (before xiwide's): what it would draw
 static D3DMATRIX* __stdcall as_persp(D3DMATRIX* out, float fovy, float aspect, float zn, float zf) {
     g_built++;
+    if (fabsf(aspect - 1.0f) > 0.01f) g_asked = aspect;
     if (g_on && g_bb_aspect > 0 && fabsf(aspect - 1.0f) > 0.01f && fabsf(aspect - g_bb_aspect) > 0.001f * g_bb_aspect) {
         aspect = g_bb_aspect; g_built_fixed++;
     }
@@ -306,8 +308,10 @@ EXPORT int xiwide(void* dev, int on) {
 // or a target not of the screen's shape), [4] set again after the viewport or target changed, [5] the game's last
 // m22 / m11 (the shape it projected for), [6] the viewport's last width / height, [7] the game's builder's calls
 // pointed at xiwide's (0: it was not found), [8] projections it built, [9] of them given the screen's aspect, [10] the
-// camera found, [11] its field set (pass at least 12 doubles)
+// camera found, [11] its field set, [12] the aspect the game last asked its builder for, before xiwide's (what it
+// would draw without xiwide; the shadows' 1 left out) (pass at least 13 doubles)
 EXPORT void xiwide_stats(double* out) {
     out[0] = g_on; out[1] = g_seen; out[2] = g_fixed; out[3] = g_asis; out[4] = g_again; out[5] = g_game_ratio; out[6] = g_vp_ratio;
     out[7] = g_ncall; out[8] = g_built; out[9] = g_built_fixed; out[10] = g_cam_global != NULL; out[11] = g_cam_writes;
+    out[12] = g_asked;
 }

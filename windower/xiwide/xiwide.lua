@@ -1,0 +1,86 @@
+--[[
+* xiwide - the 3D picture in the shape of the screen, for FFXI on Windower 4.
+*
+* The game projects some scenes for another screen shape (on a 16:9 screen the character creator for 4:3, the world
+* for 1.686). xiwide gives the game's perspective builder the screen's shape, sets the camera's own aspect value to
+* match, and corrects any perspective projection still made for another shape as it reaches the graphics card. The
+* game's 2D and the characters' shadows are left as they are.
+*
+*   //xw                 whether it is on, what it has done, and the shape the game itself asked for
+*   //xw on | off        the 3D picture in the screen's shape / in the game's own (remembered in xiwide.cfg; on by
+*                        default)
+*
+* Windower's Config plugin has an aspect ratio setting of its own (AdjustAspectRatio): //xw says what shape the game
+* asked for, which is what Config left it at.
+--]]
+
+_addon.name     = 'xiwide';
+_addon.author   = 'petreman';
+_addon.version  = '0.3.0';
+_addon.commands = { 'xiwide', 'xw' };
+
+local dir = (windower.addon_path:gsub('[\\/]+$', ''));
+local dll_name = ('xiwide-%s-windower.dll'):format(_addon.version);
+local cfg = dir .. '\\xiwide.cfg';
+local N = nil;
+local want, on = false, false;
+local function say(msg) windower.add_to_chat(207, '[xiwide] ' .. msg); end
+
+local function read_on()
+    local f = io.open(cfg, 'r');
+    if (f == nil) then return true; end
+    local t = f:read('*a') or ''; f:close();
+    return t:find('on=off', 1, true) == nil;
+end
+local function save_on(v)
+    local f = io.open(cfg, 'w');
+    if (f ~= nil) then f:write(('on=%s\n'):format(v and 'on' or 'off')); f:close(); end
+end
+
+local function status()
+    local s = N.stats(13);
+    say(('The 3D picture in the screen\'s shape is %s%s. The game asked for %.3f (Config\'s setting, if loaded), the screen is %.3f; %d projections built for the screen, %d corrected at the graphics card; the camera %s.')
+        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[12], s[6], s[9], s[2], s[10] == 1 and 'found' or 'not found'));
+end
+
+windower.register_event('load', function ()
+    local path = windower.addon_path .. dll_name;
+    local open, err = package.loadlib(path, 'luaopen_xiwide');
+    if (open == nil) then
+        local f = io.open(path, 'rb');
+        if (f == nil) then
+            say(dll_name .. ' is missing. Extract the whole release zip over the addon folder (the DLL goes beside xiwide.lua), then //lua reload xiwide.');
+        else
+            f:close();
+            say(dll_name .. ' could not be loaded (' .. tostring(err) .. '). If your antivirus quarantined or blocked it, allow it, then //lua reload xiwide.');
+        end
+        return;
+    end
+    N = open();
+    want = read_on();
+end);
+
+-- (the game's device may not be there yet when Windower loads the addon: tried each frame until it is)
+windower.register_event('prerender', function ()
+    if (N ~= nil and want and not on) then on = N.on(true) == 1; end
+end);
+
+windower.register_event('unload', function ()
+    if (N ~= nil and on) then N.on(false); end   -- (the game's own projection and camera value back)
+end);
+
+windower.register_event('addon command', function (cmd)
+    if (N == nil) then say(dll_name .. ' is not loaded.'); return; end
+    cmd = (cmd or ''):lower();
+    if (cmd == '' or cmd == 'status') then status();
+    elseif (cmd == 'on') then
+        want = true; save_on(true);
+        on = N.on(true) == 1;
+        say(on and 'The 3D picture in the shape of the screen (remembered).' or 'On as soon as the game\'s graphics are there (remembered).');
+    elseif (cmd == 'off') then
+        want = false; save_on(false);
+        if (on) then N.on(false); end
+        on = false;
+        say('The 3D picture in the game\'s own shape (remembered).');
+    else say('//xiwide (or //xw): on, off, status.'); end
+end);

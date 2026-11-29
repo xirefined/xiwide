@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-11-29)
+
+- **Windower 4**: xiwide runs on Windower too (`//xw`), from its own DLL, a Lua module there (Windower's Lua has no
+  ffi), which finds the game's Direct3D device itself in the game's own code, since Windower does not give it.
+- `//xw` and `/xw` say what shape the game itself asked for. On Windower that is what its Config plugin's aspect ratio
+  setting left it at, so the two can be compared.
+
 ## 0.2.0 (2026-11-29)
 
 - The camera's own aspect value is set to match the screen too, so anything the game works out from it agrees with

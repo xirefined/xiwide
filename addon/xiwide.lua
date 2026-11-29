@@ -19,7 +19,7 @@
 
 addon.name      = 'xiwide';
 addon.author    = 'petreman';
-addon.version   = '0.2.0';
+addon.version   = '0.3.0';
 addon.desc      = 'The 3D picture in the shape of the screen: the world and the character creator no longer stretched.';
 addon.link      = 'https://github.com/petreman/xiwide';
 
@@ -61,7 +61,7 @@ local function set(v, nosave)
     return v and 'The 3D picture in the shape of the screen (remembered).' or 'The 3D picture in the game\'s own shape (remembered).';
 end
 
-local stats = ffi.new('double[12]');
+local stats = ffi.new('double[13]');
 local function lines()
     lib.xiwide_stats(stats);
     local s = stats;
@@ -69,15 +69,15 @@ local function lines()
         ('xiwide: %s'):format(on and 'on' or 'off'),
         ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
-        ('the game projected for %.3f, the viewport %.3f'):format(s[5], s[6]),
+        ('the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[12], s[5], s[6]),
         ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     };
 end
 local function status()
     lib.xiwide_stats(stats);
     local s = stats;
-    say(('The 3D picture in the screen\'s shape is %s: %d projections built for the screen by the game%s, %d corrected at the graphics card; the game projected for %.3f, the screen %.3f (/xw on or off).')
-        :format(on and 'on' or 'off', s[9], s[7] > 0 and '' or ' (its builder not found)', s[2], s[5], s[6]));
+    say(('The 3D picture in the screen\'s shape is %s: %d projections built for the screen by the game%s, %d corrected at the graphics card; the game asked for %.3f, the screen is %.3f (/xw on or off).')
+        :format(on and 'on' or 'off', s[9], s[7] > 0 and '' or ' (its builder not found)', s[2], s[12], s[6]));
 end
 
 -- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one
