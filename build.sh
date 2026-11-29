@@ -1,0 +1,52 @@
+#!/bin/bash
+# Builds build/xiwide-<version>.dll (32-bit, for FFXI; the version is addon/xiwide.lua's) and the test, then runs the
+# test against the game's code: the installed FFXiMain.dll unpacked (tools/unpack.py, again when the DLL is newer), on
+# Windows' Direct3D 8 and on the game's DXVK (its d3d8.dll/d3d9.dll beside a copy of the test win the DLL search).
+# The Lua files are checked to load.
+#   bash build.sh [--no-test]
+# Settings for this machine go in local.env (not committed):
+#   XIWIDE_GAME=/path/to/FINAL FANTASY XI      the game: its FFXiMain.dll, and its d3d8.dll/d3d9.dll if DXVK
+#   XIWIDE_ASHITA=C:\path\to\ashita            for install.ps1
+set -e
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$here/local.env" ]; then   # KEY=value lines, read as written (values may hold spaces)
+    while IFS='=' read -r k v; do v="${v%$'\r'}"; case "$k" in XIWIDE_*) [ -z "${!k}" ] && export "$k=$v";; esac; done < "$here/local.env"
+fi
+notest=0; [ "$1" = "--no-test" ] && notest=1
+ver="$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/addon/xiwide.lua")"
+[ -n "$ver" ] || { echo "no addon.version in addon/xiwide.lua"; exit 1; }
+out="$here/build"
+mkdir -p "$out"
+cc=i686-w64-mingw32-gcc
+dll="$out/xiwide-$ver.dll"
+$cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -o "$dll" "$here"/src/*.c -Wl,--kill-at
+$cc -O2 -Wall -o "$out/test.exe" "$here/tests/test.c" -lm
+echo "built build/xiwide-$ver.dll"
+[ $notest = 1 ] && exit 0
+win() { if command -v wslpath >/dev/null; then wslpath -w "$1"; else echo "$1"; fi; }   # test.exe is a Windows program
+bad=0
+game="$XIWIDE_GAME"
+img="$out/game/FFXiMain.unpacked.bin"
+if [ -n "$game" ] && [ -f "$game/FFXiMain.dll" ]; then
+    if [ ! -f "$img" ] || [ "$game/FFXiMain.dll" -nt "$img" ]; then mkdir -p "$out/game"; python3 -I "$here/tools/unpack.py" "$game/FFXiMain.dll" "$img"; fi
+    "$out/test.exe" "$(win "$img")" "$(win "$dll")" > "$out/test.log" 2>&1 || true
+    grep -E "FAIL|failed|d3d8:" "$out/test.log" || true
+    grep -q "^0 failed" "$out/test.log" || bad=1
+    if [ -f "$game/d3d8.dll" ] && [ -f "$game/d3d9.dll" ]; then
+        mkdir -p "$out/dxvk"
+        cp "$game/d3d8.dll" "$game/d3d9.dll" "$out/test.exe" "$dll" "$out/dxvk/"
+        DXVK_LOG_LEVEL=none WSLENV=DXVK_LOG_LEVEL "$out/dxvk/test.exe" "$(win "$img")" "$(win "$out/dxvk/xiwide-$ver.dll")" > "$out/test_dxvk.log" 2>&1 || true
+        grep -E "FAIL|failed" "$out/test_dxvk.log" | sed 's/^/DXVK: /' || true
+        grep -q "^0 failed" "$out/test_dxvk.log" || bad=1
+    else
+        echo "no DXVK d3d8.dll/d3d9.dll in XIWIDE_GAME: the DXVK run skipped"
+    fi
+else
+    echo "no game (XIWIDE_GAME in local.env): the device test skipped"; bad=1
+fi
+if command -v luajit >/dev/null; then
+    for f in "$here"/addon/*.lua; do luajit -e "assert(loadfile('$f'))" || bad=1; done
+    echo "Lua: the files load"
+fi
+[ $bad = 0 ] || { echo "tests FAILED"; exit 1; }
+echo "all tests passed"

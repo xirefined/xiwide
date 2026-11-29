@@ -1,0 +1,133 @@
+--[[
+* xiwide - the 3D picture in the shape of the screen, for FFXI on Ashita v4.
+*
+* The game projects some scenes for another screen shape: on a 16:9 screen the character creator's scene is
+* projected for 4:3 (the model and the landscape drawn a third too wide), and the world for 1.686 (about 5% too wide).
+* xiwide gives the game's perspective builder the screen's shape, so the game's own copy of its projection, and what
+* the game places by it (the glow of lamps and lanterns), match the picture; and corrects any perspective projection
+* still made for another shape as it reaches the graphics card. The game's 2D and the characters' shadows are left
+* as they are. Each projection keeps its height (the vertical field of view): the picture is as tall as before, and
+* things across it are their right width.
+*
+*   /xiwide or /xw         whether it is on, and what it has done
+*   /xw on | off           the 3D picture in the screen's shape / in the game's own (remembered in xiwide.cfg; on by
+*                          default)
+*   /xw report             a bug report (xireport.lua, the suite's): to report.txt and the clipboard
+*   /xw update [on|off|now]   the check for a newer release on GitHub (xiupdate.lua, the suite's: once a day, a line
+*                          in the chat when there is one; nothing is downloaded)
+--]]
+
+addon.name      = 'xiwide';
+addon.author    = 'petreman';
+addon.version   = '0.1.0';
+addon.desc      = 'The 3D picture in the shape of the screen: the world and the character creator no longer stretched.';
+addon.link      = 'https://github.com/petreman/xiwide';
+
+require 'common';
+local chat   = require 'chat';
+local ffi    = require 'ffi';
+local update = require 'xiupdate';   -- (the suite's update notice: a newer release on GitHub said once in game)
+local report = require 'xireport';   -- (the suite's bug report: /xw report)
+
+ffi.cdef[[
+    int xiwide(void* dev, int on);
+    void xiwide_stats(double* out);
+]]
+
+local dir = addon.path:gsub('[\\/]+$', '');
+local cfg = dir .. '\\xiwide.cfg';
+local dll_name = ('xiwide-%s.dll'):format(addon.version);
+local lib = nil;
+local on = false;
+local function say(msg) print(chat.header(addon.name):append(chat.message(msg))); end
+local function device() return ffi.cast('void*', AshitaCore:GetDirect3DDevice()); end
+
+-- The remembered choice (xiwide.cfg: on=on or on=off; on unless turned off).
+local function read_on()
+    local f = io.open(cfg, 'r');
+    if (f == nil) then return true; end
+    local t = f:read('*a') or ''; f:close();
+    return t:find('on=off', 1, true) == nil;
+end
+local function save_on(v)
+    local f = io.open(cfg, 'w');
+    if (f ~= nil) then f:write(('on=%s\n'):format(v and 'on' or 'off')); f:close(); end
+end
+
+local function set(v, nosave)
+    if (lib.xiwide(device(), v and 1 or 0) ~= 1) then return 'no Direct3D device yet; nothing changed.'; end
+    on = v;
+    if (not nosave) then save_on(v); end
+    return v and 'The 3D picture in the shape of the screen (remembered).' or 'The 3D picture in the game\'s own shape (remembered).';
+end
+
+local stats = ffi.new('double[10]');
+local function lines()
+    lib.xiwide_stats(stats);
+    local s = stats;
+    return {
+        ('xiwide: %s'):format(on and 'on' or 'off'),
+        ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
+        ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
+        ('the game projected for %.3f, the viewport %.3f'):format(s[5], s[6]),
+    };
+end
+local function status()
+    lib.xiwide_stats(stats);
+    local s = stats;
+    say(('The 3D picture in the screen\'s shape is %s: %d projections built for the screen by the game%s, %d corrected at the graphics card; the game projected for %.3f, the screen %.3f (/xw on or off).')
+        :format(on and 'on' or 'off', s[9], s[7] > 0 and '' or ' (its builder not found)', s[2], s[5], s[6]));
+end
+
+-- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one
+local function remove_old_dlls()
+    local ok, files = pcall(function () return ashita.fs.get_dir(dir, 'xiwide.*\\.dll', false); end);
+    if (not ok or type(files) ~= 'table') then return; end
+    for _, n in ipairs(files) do
+        if (n:lower() ~= dll_name:lower() and n:lower():match('^xiwide%-[%d%.]+%.dll$')) then os.remove(dir .. '\\' .. n); end
+    end
+end
+
+ashita.events.register('load', 'load_cb', function ()
+    update.start('petreman/xiwide');
+    local ok, l = pcall(ffi.load, dir .. '\\' .. dll_name);
+    if (not ok) then   -- (what a player can do about it: the file missing, or there and refused by Windows)
+        local f = io.open(dir .. '\\' .. dll_name, 'rb');
+        if (f == nil) then
+            say(dll_name .. ' is missing. Extract the whole release zip over the addon folder (the DLL goes beside xiwide.lua), then /addon reload xiwide.');
+        else
+            f:close();
+            say(dll_name .. ' could not be loaded (' .. tostring(l) .. '). If your antivirus quarantined or blocked it, allow it, then /addon reload xiwide.');
+        end
+        return;
+    end
+    lib = l;
+    remove_old_dlls();
+    if (read_on()) then
+        local msg = set(true, true);
+        if (not on) then say(msg); end
+    end
+end);
+
+ashita.events.register('unload', 'unload_cb', function ()
+    if (lib ~= nil and on) then lib.xiwide(device(), 0); end   -- (the game's own projection back)
+end);
+
+ashita.events.register('d3d_present', 'present_cb', function ()
+    update.step();
+end);
+
+ashita.events.register('command', 'command_cb', function (e)
+    local args = e.command:args();
+    if (#args == 0) then return; end
+    local cmd = args[1]:lower();
+    if (cmd ~= '/xiwide' and cmd ~= '/xw') then return; end
+    e.blocked = true;
+    local a2 = (args[2] or ''):lower();
+    if (update.command({ a2, args[3] and args[3]:lower() }, say)) then return; end   -- (works without the DLL)
+    if (lib == nil) then say(dll_name .. ' is not loaded.'); return; end
+    if (a2 == '' or a2 == 'status') then status();
+    elseif (a2 == 'on' or a2 == 'off') then say(set(a2 == 'on'));
+    elseif (a2 == 'report') then say(report.run({ name = 'xiwide', version = addon.version, dir = dir, lines = lines() }));
+    else say('/xiwide (or /xw): on, off, status, report, update.'); end
+end);

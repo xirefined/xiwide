@@ -1,0 +1,7 @@
+build/
+*.dll
+*.exe
+*.bin
+*.log
+local.env
+.claude/
