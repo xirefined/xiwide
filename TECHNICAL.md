@@ -40,6 +40,28 @@ m11 = m22 x 240 / 320, the rest as set; `GetTransform` returns the original; an 
 it is; a square viewport and back set the projection again; off restores the original and takes the hooks out; and
 on and off again. It runs on Windows' d3d8, the game's DXVK, d3d8to9 and dgVoodoo2.
 
+## The camera's own aspect value (0.2.0)
+
+The camera builds its aspect from two fields of its own, 1 / (+0x2e8 x +0x2f0), and the game may read them elsewhere
+(what is at the edges of the view). So +0x2f0 is set to 1 / (+0x2e8 x the screen's aspect) on each perspective
+projection the game sets. The camera is found by the game's code that reads its global before building the
+projection (`a1 ? ? ? ? 83 ec 0c 8b 15 ? ? ? ? d9 80 e0 02 00 00 8b 88 dc 02 00 00`). A value the game sets again (a
+zone change) is kept as the game's, and put back when xiwide is turned off. Ashita's `aspect` addon writes the same
+field each frame from the window size in the boot configuration, with a factor that left the world at 1.686 on a
+1.778 screen: not needed with xiwide.
+
+## Talking with xihdui (0.2.0)
+
+xihdui reshapes some things itself in its HD drawing (its title screen's pictures, its letters). The two DLLs ask
+each other by exports, no file or setting between them:
+
+- xiwide exports `float xw_aspect(void)` (the screen shape it projects for, width / height; 0 when off) and
+  `int xw_shapes(const char* what)` (1 for what it reshapes now: `"3d"`).
+- xihdui exports `int xh_shapes(const char* what)`: 1 for what it reshapes itself (`"title"`, `"glyphs"`). xiwide
+  looks for `xihdui-<version>.dll` among the loaded modules at most every 3 seconds (it may be loaded or reloaded after
+  xiwide), keeps the newest one's export, and leaves to xihdui whatever it answers 1 for. No module or no answer: xiwide
+  does it itself.
+
 ## Build and test
 
 - `bash build.sh` (in WSL, with mingw-w64's `i686-w64-mingw32-gcc`) builds `build/xiwide-<version>.dll` and the

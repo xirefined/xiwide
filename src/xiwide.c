@@ -86,6 +86,74 @@ static D3DMATRIX* __stdcall as_persp(D3DMATRIX* out, float fovy, float aspect, f
     }
     return g_persp(out, fovy, aspect, zn, zf);
 }
+// --- the camera's own field ---
+// The camera builds its aspect from two fields of its own: 1 / (+0x2e8 * +0x2f0). The builder above is given the
+// screen's aspect whatever they hold, but the game may read them elsewhere too (what is at the edges of the view), so
+// +0x2f0 is set to match the screen as well: 1 / (+0x2e8 * aspect). (Ashita's aspect addon writes the same field each
+// frame from the window size in the boot config, with a factor that gave 1.686 here: not needed with xiwide.) The game
+// may set the field again (a zone change): what it set is kept as its own, and put back when xiwide is turned off.
+// The camera is found by the game's code that reads it before building the projection.
+static const char kCamera[] = "a1 ? ? ? ? 83 ec 0c 8b 15 ? ? ? ? d9 80 e0 02 00 00 8b 88 dc 02 00 00";
+static uint8_t** g_cam_global;    // the global holding the camera
+static uint8_t* g_cam;            // the camera last written (its field's address checked once per camera)
+static float g_cam_game, g_cam_set; // the field as the game set it, and as xiwide set it
+static int g_cam_have;
+static double g_cam_writes;
+static void CameraFix(void) {
+    if (!g_on || !g_cam_global || g_bb_aspect <= 0) return;
+    uint8_t* cam = *g_cam_global;
+    if (!cam) return;
+    if (cam != g_cam) {   // (a new camera object: checked once that its fields are there)
+        if (IsBadWritePtr(cam + 0x2e8, 12)) return;
+        g_cam = cam; g_cam_have = 0;
+    }
+    float e = *(float*)(cam + 0x2e8), cur = *(float*)(cam + 0x2f0);
+    if (!(e > 0.01f && e < 100.0f)) return;
+    float want = 1.0f / (e * g_bb_aspect);
+    if (!g_cam_have || cur != g_cam_set) { g_cam_game = cur; g_cam_have = 1; }   // (the game's own, set again)
+    if (cur != want) { *(float*)(cam + 0x2f0) = want; g_cam_writes++; }
+    g_cam_set = want;
+}
+static void CameraBack(void) {
+    if (g_cam && g_cam_have && g_cam_global && *g_cam_global == g_cam && *(float*)(g_cam + 0x2f0) == g_cam_set)
+        *(float*)(g_cam + 0x2f0) = g_cam_game;
+    g_cam = NULL; g_cam_have = 0;
+}
+
+// --- talking with xihdui ---
+// xihdui may reshape some things itself (its HD title screen, its letters): it answers xh_shapes(what) 1 for those, and
+// xiwide leaves them to it. xihdui-<version>.dll is looked for among the loaded modules at most every 3 seconds (it may
+// be loaded or reloaded after xiwide); no module or no answer: xihdui reshapes nothing. xiwide answers xw_aspect() and
+// xw_shapes(what) for xihdui.
+#include <tlhelp32.h>
+typedef int (*Shapes_t)(const char*);
+static Shapes_t g_xh_shapes;
+static DWORD g_xh_looked;
+static Shapes_t XihduiShapes(void) {
+    DWORD now = GetTickCount();
+    if (g_xh_looked && now - g_xh_looked < 3000) return g_xh_shapes;
+    g_xh_looked = now | 1;
+    g_xh_shapes = NULL;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE) return NULL;
+    MODULEENTRY32 me; me.dwSize = sizeof me;
+    for (BOOL ok = Module32First(snap, &me); ok; ok = Module32Next(snap, &me)) {
+        if (_strnicmp(me.szModule, "xihdui-", 7)) continue;
+        Shapes_t f = (Shapes_t)(void*)GetProcAddress(me.hModule, "xh_shapes");
+        if (f) g_xh_shapes = f;   // (a reload leaves the old one loaded too: the last listed, the newest, answers)
+    }
+    CloseHandle(snap);
+    return g_xh_shapes;
+}
+// 1 while xihdui says it reshapes what itself
+static int XihduiDoes(const char* what) { Shapes_t f = XihduiShapes(); return f && f(what) == 1; }
+EXPORT float xw_aspect(void) { return g_on ? g_bb_aspect : 0.0f; }   // the screen shape xiwide projects for; 0 off
+EXPORT int xw_shapes(const char* what) {                              // 1 for what xiwide reshapes now
+    if (!g_on || !what) return 0;
+    if (!strcmp(what, "3d")) return 1;
+    return 0;
+}
+
 // the builder found and its calls pointed at xiwide's (1), or put back (0)
 static void Source(int on) {
     if (!on) {
@@ -96,6 +164,8 @@ static void Source(int on) {
     if (g_ncall) return;
     if (!g_image) g_image = (uint8_t*)GetModuleHandleA("FFXiMain.dll");
     if (!g_image) return;
+    uint8_t* cg = xi_find(g_image, kCamera);    // (the camera's global, for its own field)
+    g_cam_global = cg ? *(uint8_t***)(cg + 1) : NULL;
     uint8_t* fn = xi_find(g_image, kPersp);
     if (!fn) return;
     g_persp = (Persp_t)fn;
@@ -115,6 +185,7 @@ static void Source(int on) {
 // (for the tests: the image the builder is found in, instead of FFXiMain.dll)
 EXPORT void xiwide_image(void* base) { g_image = (uint8_t*)base; }
 EXPORT void* xiwide_builder(void) { return (void*)as_persp; }   // (the tests: what the calls are pointed at)
+EXPORT void* xiwide_camera_global(void) { return (void*)g_cam_global; }   // (the tests: where the camera is held)
 
 static int Perspective(const D3DMATRIX* m) { return m->_34 != 0.0f && m->_44 == 0.0f && m->_11 != 0.0f && m->_22 != 0.0f; }
 static float AspectOf(IDirect3DSurface8* s) {
@@ -155,6 +226,7 @@ static HRESULT __stdcall as_setxf(IDirect3DDevice8* d, D3DTRANSFORMSTATETYPE t, 
     if (!g_on || t != D3DTS_PROJECTION || !m) return NEXT(SetXf_t, A_SETXF)(d, t, m);
     if (!Perspective(m)) { g_have = 0; return NEXT(SetXf_t, A_SETXF)(d, t, m); }
     g_seen++;
+    CameraFix();
     g_game = *m; g_have = 1;
     g_set = Corrected(d, &g_set_aspect);
     if (g_set_aspect) g_fixed++; else g_asis++;
@@ -220,6 +292,7 @@ EXPORT int xiwide(void* dev, int on) {
     if (!g_on) return 1;
     g_on = 0;
     Source(0);
+    CameraBack();
     if (d && g_have && g_set_aspect) {           // (the device holds a projection xiwide made: the game's back)
         D3DMATRIX cur;
         if (SUCCEEDED(NEXT(GetXf_t, A_GETXF)(d, D3DTS_PROJECTION, &cur)) && !memcmp(&cur, &g_set, sizeof cur))
@@ -232,9 +305,9 @@ EXPORT int xiwide(void* dev, int on) {
 // out[0] on, [1] perspective projections the game set, [2] of them corrected, [3] passed as they were (right already,
 // or a target not of the screen's shape), [4] set again after the viewport or target changed, [5] the game's last
 // m22 / m11 (the shape it projected for), [6] the viewport's last width / height, [7] the game's builder's calls
-// pointed at xiwide's (0: it was not found), [8] projections it built, [9] of them given the screen's aspect (pass at
-// least 10 doubles)
+// pointed at xiwide's (0: it was not found), [8] projections it built, [9] of them given the screen's aspect, [10] the
+// camera found, [11] its field set (pass at least 12 doubles)
 EXPORT void xiwide_stats(double* out) {
     out[0] = g_on; out[1] = g_seen; out[2] = g_fixed; out[3] = g_asis; out[4] = g_again; out[5] = g_game_ratio; out[6] = g_vp_ratio;
-    out[7] = g_ncall; out[8] = g_built; out[9] = g_built_fixed;
+    out[7] = g_ncall; out[8] = g_built; out[9] = g_built_fixed; out[10] = g_cam_global != NULL; out[11] = g_cam_writes;
 }

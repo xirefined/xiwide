@@ -19,7 +19,7 @@
 
 addon.name      = 'xiwide';
 addon.author    = 'petreman';
-addon.version   = '0.1.0';
+addon.version   = '0.2.0';
 addon.desc      = 'The 3D picture in the shape of the screen: the world and the character creator no longer stretched.';
 addon.link      = 'https://github.com/petreman/xiwide';
 
@@ -61,7 +61,7 @@ local function set(v, nosave)
     return v and 'The 3D picture in the shape of the screen (remembered).' or 'The 3D picture in the game\'s own shape (remembered).';
 end
 
-local stats = ffi.new('double[10]');
+local stats = ffi.new('double[12]');
 local function lines()
     lib.xiwide_stats(stats);
     local s = stats;
@@ -70,6 +70,7 @@ local function lines()
         ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
         ('the game projected for %.3f, the viewport %.3f'):format(s[5], s[6]),
+        ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     };
 end
 local function status()

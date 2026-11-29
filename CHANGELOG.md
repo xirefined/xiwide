@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (2026-11-29)
+
+- The camera's own aspect value is set to match the screen too, so anything the game works out from it agrees with
+  the picture. Ashita's `aspect` addon set this value from the window size in its configuration, and the picture still
+  came out the wrong shape: it isn't needed with xiwide. Turning xiwide off puts the game's value back.
+- xiwide and xihdui talk to each other: xiwide answers `xw_aspect()` (the screen shape it projects for) and
+  `xw_shapes(what)` (what it reshapes), and asks xihdui's `xh_shapes(what)` so that it leaves to xihdui what xihdui
+  reshapes in its own HD drawing.
+
 ## 0.1.0 (2026-11-29)
 
 - The 3D picture in the shape of the screen. The game projects some scenes for another screen shape: on a 16:9

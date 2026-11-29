@@ -64,6 +64,10 @@ version number; nothing is downloaded). `/xw update off` turns the check off.
 
 - Most game updates don't stop xiwide: it finds the game code it needs wherever an update moves it. When it can't,
   `/xw` says so, and it still corrects the picture as it reaches the graphics card.
+- **You don't need Ashita's `aspect` addon with xiwide.** It sets one of the camera's values from your window size,
+  and the picture can still come out the wrong shape. xiwide sets the same value, and the projection itself, from the
+  screen's real shape. If your Ashita script loads `aspect`, you can take that line out.
+- With xihdui loaded, xiwide leaves to it what xihdui reshapes itself in its HD drawing, and corrects everything else.
 <!-- xirefined:load (the same in every xirefined README; xihdui's tools/suite.py checks it) -->
 - Works on its own, and with the rest of the suite: xihdui, ximap, xirange, xiperf, imguiscale, xikeys. To load them
   all on Ashita, put these lines in your Ashita script in this order, xihdui first, right after `/load addons` (so the

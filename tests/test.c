@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
     GetXf held = (GetXf)gx0;   // (the device's own GetTransform: what it holds, past xiwide's hook)
     D3DVIEWPORT8 vp0;
     IDirect3DDevice8_GetViewport(dev, &vp0);
-    double st[10] = { 0 };
+    double st[12] = { 0 };
     // the calls to xiwide's builder in the game's code
     #define SITES(n) do { uint8_t* t_ = (uint8_t*)builder(); n = 0; for (uint8_t* q_ = base + 0x1000; q_ < base + 0x500000; q_++) \
         if (*q_ == 0xE8 && q_ + 5 + *(int32_t*)(q_ + 1) == t_) n++; } while (0)
@@ -97,6 +97,23 @@ int main(int argc, char** argv) {
         float a = (float)vp0.Width / vp0.Height;
         CHECK(fabsf(wm._22 / wm._11 - a) < 1e-4f && wm._34 == -1.0f, "the game's builder, given 1.686, builds for the screen's %g (%g)", a, wm._22 / wm._11);
         CHECK(fabsf(sm._11 - sm._22) < 1e-4f && fabsf(sm._22 - 10.153f) < 0.01f, "an aspect of 1 (the shadows') built as it is (%g, %g)", sm._11, sm._22);
+    }
+    // the camera's own field: a stand-in camera in the game's global (+0x2e8 0.5, +0x2f0 1: the game's aspect 2) gets
+    // +0x2f0 = 1 / (0.5 * the screen's aspect) on the next projection set; off puts the game's 1 back
+    typedef void* (*CamFn)(void);
+    CamFn camg = (CamFn)GetProcAddress(m, "xiwide_camera_global");
+    uint8_t** cg = camg ? (uint8_t**)camg() : NULL;
+    static uint8_t fakecam[0x400];
+    *(float*)(fakecam + 0x2e8) = 0.5f; *(float*)(fakecam + 0x2f0) = 1.0f;
+    uint8_t* was_cam = cg ? *cg : NULL;
+    if (cg) *cg = fakecam;
+    {
+        D3DMATRIX q = { 0 };
+        q._11 = 2.0f; q._22 = 2.0f; q._33 = 1.0f; q._34 = 1.0f; q._43 = -1.0f;
+        IDirect3DDevice8_SetTransform(dev, D3DTS_PROJECTION, &q);
+        float a = (float)vp0.Width / vp0.Height, f2f0 = *(float*)(fakecam + 0x2f0);
+        stats(st);
+        CHECK(cg && st[10] == 1 && fabsf(f2f0 - 1.0f / (0.5f * a)) < 1e-4f, "the camera's field made the screen's shape: 1 / (0.5 * %g) = %g (%g writes)", a, f2f0, st[11]);
     }
     // at the device: a perspective projection for a square screen (m11 = m22) made the screen's shape
     D3DMATRIX p = { 0 };
@@ -151,6 +168,18 @@ int main(int argc, char** argv) {
     CHECK(!memcmp(&in, &p, sizeof p), "off: the device holds the game's own projection again (%g)", in._11);
     SITES(nsite);
     CHECK(nsite == 0, "off: the game's builder's calls its own again (%d still xiwide's)", nsite);
+    CHECK(*(float*)(fakecam + 0x2f0) == 1.0f, "off: the camera's field as the game set it (%g)", *(float*)(fakecam + 0x2f0));
+    if (cg) *cg = was_cam;
+    // the protocol: xw_aspect and xw_shapes, and no xihdui here (no answer: xiwide does its own)
+    typedef float (*AspFn)(void);
+    typedef int (*ShFn)(const char*);
+    AspFn xwa = (AspFn)GetProcAddress(m, "xw_aspect");
+    ShFn xws = (ShFn)GetProcAddress(m, "xw_shapes");
+    CHECK(xwa && xws && xwa() == 0.0f && xws("3d") == 0, "off: xw_aspect 0, xw_shapes(\"3d\") 0");
+    wide(dev, 1);
+    CHECK(xwa && xws && fabsf(xwa() - (float)vp0.Width / vp0.Height) < 1e-4f && xws("3d") == 1 && xws("nothing") == 0,
+          "on: xw_aspect the screen's (%g), xw_shapes(\"3d\") 1, an unknown name 0", xwa ? xwa() : 0);
+    wide(dev, 0);
     IDirect3DDevice8_SetTransform(dev, D3DTS_PROJECTION, &p);
     held(dev, D3DTS_PROJECTION, &in);
     CHECK(!memcmp(&in, &p, sizeof p), "off: a projection goes through as it is");
