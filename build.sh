@@ -2,7 +2,8 @@
 # Builds build/xiwide-<version>.dll (32-bit, for FFXI; the version is addon/xiwide.lua's) and the test, then runs the
 # test against the game's code: the installed FFXiMain.dll unpacked (tools/unpack.py, again when the DLL is newer), on
 # Windows' Direct3D 8 and on the game's DXVK (its d3d8.dll/d3d9.dll beside a copy of the test win the DLL search).
-# The Lua files are checked to load.
+# The Lua checks are tests/run.sh: every addon file loads, the Windower files (windower/MANIFEST) are plain Lua 5.1,
+# and the suite bug report's test.
 #   bash build.sh [--no-test]
 # Settings for this machine go in local.env (not committed):
 #   XIWIDE_GAME=/path/to/FINAL FANTASY XI      the game: its FFXiMain.dll, and its d3d8.dll/d3d9.dll if DXVK
@@ -52,8 +53,9 @@ else
     echo "no game (XIWIDE_GAME in local.env): the device test skipped"; bad=1
 fi
 if command -v luajit >/dev/null; then
-    for f in "$here"/addon/*.lua "$here"/windower/xiwide/*.lua; do luajit -e "assert(loadfile('$f'))" || bad=1; done
-    echo "Lua: the files load"
+    bash "$here/tests/run.sh" || bad=1   # (every Lua file loads; Windower's are plain Lua 5.1; the bug report's test)
+else
+    echo "no luajit: the Lua checks skipped"
 fi
 [ $bad = 0 ] || { echo "tests FAILED"; exit 1; }
 echo "all tests passed"
