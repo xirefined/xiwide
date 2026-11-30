@@ -24,7 +24,7 @@ and xiwide draws them in your screen's shape. Nothing on disk is changed, and it
 
 ### Ashita
 
-1. Download `xiwide-<version>.zip` from [Releases](https://github.com/petreman/xiwide/releases) (not the green Code
+1. Download `xiwide-<version>.zip` from [Releases](https://github.com/xirefined/xiwide/releases) (not the green Code
    button).
 2. Extract it into your Ashita folder: the one with `ashita-cli.exe`, `addons` and `scripts` in it (on HorizonXI:
    `HorizonXI\Game`). It lands in `addons\xiwide`.
@@ -32,7 +32,7 @@ and xiwide draws them in your screen's shape. Nothing on disk is changed, and it
 
 ### Windower
 
-1. Download `xiwide-<version>-windower.zip` from [Releases](https://github.com/petreman/xiwide/releases).
+1. Download `xiwide-<version>-windower.zip` from [Releases](https://github.com/xirefined/xiwide/releases).
 2. Extract it into your Windower folder: the one with `Windower.exe` and `addons` in it. It lands in
    `addons\xiwide`.
 3. In game: `//lua load xiwide`. To load it every time, add `lua load xiwide` to `Windower\scripts\init.txt`.
@@ -102,7 +102,7 @@ Other addons and plugins:
 - **After a game update:** most updates don't stop xiwide, since it finds the game code it needs wherever an update
   moves it. When it can't, `/xw` says so, and it still corrects the picture as it reaches the graphics card.
 - **Linux/Wine:** untested.
-- **A problem to report:** type `/xw report`, open a [new issue](https://github.com/petreman/xiwide/issues/new) and
+- **A problem to report:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new) and
   paste it (it's on the clipboard, and in `addons\xiwide\report.txt`). It holds the versions and your graphics setup,
   and no paths or names.
 
@@ -114,7 +114,7 @@ Other addons and plugins:
 ## Contributing
 
 Reports, ideas and fixes are welcome: open an issue or a pull request in the
-[repository](https://github.com/petreman/xiwide).
+[repository](https://github.com/xirefined/xiwide).
 
 ## Credits and licence
 

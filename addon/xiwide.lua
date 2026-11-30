@@ -21,7 +21,7 @@ addon.name      = 'xiwide';
 addon.author    = 'petreman';
 addon.version   = '0.3.3';
 addon.desc      = 'The 3D picture in the shape of the screen: the world and the character creator no longer stretched.';
-addon.link      = 'https://github.com/petreman/xiwide';
+addon.link      = 'https://github.com/xirefined/xiwide';
 
 require 'common';
 local chat   = require 'chat';
@@ -90,7 +90,7 @@ local function remove_old_dlls()
 end
 
 ashita.events.register('load', 'load_cb', function ()
-    update.start('petreman/xiwide');
+    update.start('xirefined/xiwide');
     local ok, l = pcall(ffi.load, dir .. '\\' .. dll_name);
     if (not ok) then   -- (what a player can do about it: the file missing, or there and refused by Windows)
         local f = io.open(dir .. '\\' .. dll_name, 'rb');
