@@ -20,12 +20,12 @@ out="$here/build"
 mkdir -p "$out"
 cc=i686-w64-mingw32-gcc
 dll="$out/xiwide-$ver.dll"
-$cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -o "$dll" "$here/src/xiwide.c" -Wl,--kill-at
+$cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -Wl,--no-insert-timestamp -o "$dll" "$here/src/xiwide.c" -Wl,--kill-at
 # Windower 4's: the same code, as a Lua C module (src/windower/lua_module.c, with the device finder) calling Lua through
 # Windower's LuaCore.dll, by an import library made from src/windower/luacore.def
 wdll="$out/xiwide-$ver-windower.dll"
 i686-w64-mingw32-dlltool -d "$here/src/windower/luacore.def" -l "$out/libluacore.a" -D LuaCore.dll
-$cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -o "$wdll" "$here/src/xiwide.c" "$here"/src/windower/*.c "$out/libluacore.a" -Wl,--kill-at
+$cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -Wl,--no-insert-timestamp -o "$wdll" "$here/src/xiwide.c" "$here"/src/windower/*.c "$out/libluacore.a" -Wl,--kill-at
 wver="$(sed -n "s/^_addon.version *= *'\([^']*\)'.*/\1/p" "$here/windower/xiwide/xiwide.lua")"
 [ "$wver" = "$ver" ] || { echo "windower/xiwide/xiwide.lua says $wver, addon/xiwide.lua $ver: make them the same"; exit 1; }
 $cc -O2 -Wall -o "$out/test.exe" "$here/tests/test.c" -lm

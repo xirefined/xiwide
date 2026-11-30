@@ -69,6 +69,10 @@ each other by exports, no file or setting between them:
   test on Windows' Direct3D 8 and on the game's DXVK. `local.env` (not committed) says where the game is
   (`XIWIDE_GAME`) and Ashita (`XIWIDE_ASHITA`).
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`.
+- `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
+  (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs; it stops
+  if the two entries' versions differ or CHANGELOG.md has no section for the version. The DLLs are built without a
+  link time stamp, so the same source gives the same bytes. Nothing is published.
 - The test maps the game's code at its own address (0x10000000), so the game's own perspective builder runs in it.
 
 ## The hook chain
