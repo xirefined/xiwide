@@ -49,6 +49,9 @@ if [ -n "$game" ] && [ -f "$game/FFXiMain.dll" ]; then
     else
         echo "no DXVK d3d8.dll/d3d9.dll in XIWIDE_GAME: the DXVK run skipped"
     fi
+elif [ -n "$XIREFINED_CI" ]; then
+    # (on GitHub's runner, for a release: there is no game there; the device test ran at the local release step)
+    echo "XIREFINED_CI: no game here, the device test skipped (it ran at the local release step)"
 else
     echo "no game (XIWIDE_GAME in local.env): the device test skipped"; bad=1
 fi

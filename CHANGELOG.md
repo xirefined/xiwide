@@ -7,6 +7,8 @@
   `tools/release.sh` packs only a release (TECHNICAL.md, Releases).
 - For contributors: CONTRIBUTING.md and AGENTS.md (for AI assistants), issue forms and a pull request template, and
   GitHub checks (the DLLs compile, the Lua checks) on every pull request.
+- For contributors: a pushed release tag makes the GitHub release (`.github/workflows/release.yml`, the suite's shared
+  workflow); on GitHub's runner (`XIREFINED_CI`) build.sh skips the device test, which needs the game.
 
 ## 0.3.4 (2026-11-29)
 
