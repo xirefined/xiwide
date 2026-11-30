@@ -5,6 +5,8 @@
 - For contributors: releases are made now and then, not with every change. Between releases the version is the last
   release and one more number (0.3.4.1), and each change adds its lines here; `tools/cut.py` makes a release, and
   `tools/release.sh` packs only a release (TECHNICAL.md, Releases).
+- For contributors: CONTRIBUTING.md and AGENTS.md (for AI assistants), issue forms and a pull request template, and
+  GitHub checks (the DLLs compile, the Lua checks) on every pull request.
 
 ## 0.3.4 (2026-11-29)
 

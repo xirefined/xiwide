@@ -38,7 +38,8 @@ things just past the edges it drew for can be missing at the sides.
 The device test sets a square perspective projection on a 320x240 (4:3) device and checks: the device holds
 m11 = m22 x 240 / 320, the rest as set; `GetTransform` returns the original; an orthographic projection is left as
 it is; a square viewport and back set the projection again; off restores the original and takes the hooks out; and
-on and off again. It runs on Windows' d3d8, the game's DXVK, d3d8to9 and dgVoodoo2.
+on and off again. It runs on Windows' d3d8 and on the game's DXVK (when the game folder has its `d3d8.dll` and
+`d3d9.dll`).
 
 ## The camera's own aspect value (0.2.0)
 

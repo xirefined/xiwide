@@ -102,7 +102,7 @@ Other addons and plugins:
 - **After a game update:** most updates don't stop xiwide, since it finds the game code it needs wherever an update
   moves it. When it can't, `/xw` says so, and it still corrects the picture as it reaches the graphics card.
 - **Linux/Wine:** untested.
-- **A problem to report:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new) and
+- **A problem to report:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose) and
   paste it (it's on the clipboard, and in `addons\xiwide\report.txt`). It holds the versions and your graphics setup,
   and no paths or names.
 
@@ -113,8 +113,8 @@ Other addons and plugins:
 
 ## Contributing
 
-Reports, ideas and fixes are welcome: open an issue or a pull request in the
-[repository](https://github.com/xirefined/xiwide).
+Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the
+[repository](https://github.com/xirefined/xiwide/blob/main/CONTRIBUTING.md).
 
 ## Credits and licence
 
