@@ -31,6 +31,12 @@ from captures on a 2560x1440 (16:9) screen: the character creator's scene (about
   and the shadows' 1 (left square), and checks off puts the calls back.
 - **Placement:** the hooks go in with `xi_chain_place` (`src/xi_chain.c`, the suite's shared copy), as xihdui's do: under hooks that say they must be
   first (`xi_chain_first`), and never where xiwide's hook is in the chain already.
+- **On Windower, on the render thread:** Windower runs its addons' Lua on a thread of its own while the game draws,
+  and the device is not made for two threads. So the Windower module (`src/windower/lua_module.c`) makes on and off
+  at the next `Present`, on the thread that draws, while the Lua waits. A `Present` hook of its own goes on top for
+  the call and comes off after it. When another hook went over it meanwhile, it is left in, passing through, and never
+  put in twice. With no frame in 300 ms the switch is made on the Lua thread: then nothing is drawing (Windower holds
+  the game while it loads or unloads an addon).
 
 The game decides what to draw by its own field of view. With a wider view across (the creator: about a third wider),
 things just past the edges it drew for can be missing at the sides.

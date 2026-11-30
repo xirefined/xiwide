@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Windower: xiwide turns on and off on the thread that draws.** Windower runs its addons on a thread of their own,
+  and xiwide hooked the graphics device, and on turning off set its projection, from there while the game drew,
+  which can crash the game in the graphics driver. On and off now wait for the next frame and are made on the game's
+  drawing thread, as on Ashita.
 - For contributors: releases are made now and then, not with every change. Between releases the version is the last
   release and one more number (0.3.4.1), and each change adds its lines here; `tools/cut.py` makes a release, and
   `tools/release.sh` packs only a release (TECHNICAL.md, Releases).
