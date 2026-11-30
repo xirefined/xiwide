@@ -16,7 +16,7 @@
 
 _addon.name     = 'xiwide';
 _addon.author   = 'petreman';
-_addon.version  = '0.3.0';
+_addon.version  = '0.3.1';
 _addon.commands = { 'xiwide', 'xw' };
 
 local dir = (windower.addon_path:gsub('[\\/]+$', ''));

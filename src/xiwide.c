@@ -30,9 +30,11 @@
 #include <string.h>
 
 #define EXPORT __declspec(dllexport)
-void chain_register(void* hook, void** next);                         // chain.c
-int xi_place(void** vtbl, int slot, void* mine, void** my_next);
-int xi_leave(void** vtbl, int slot, void* hook, void* next);
+// the suite's shared code (xihdui's master copies, synced by its tools/suite.py; docs/PROTOCOL.md there): the hook
+// chain, with this DLL's registry of its hooks and the exports xi_chain_next/xi_chain_relink, and the pattern finder
+#define XI_CHAIN_REGISTRY
+#include "xi_chain.c"
+#include "xi_find.h"
 #define SLOT(name) ((int)(offsetof(IDirect3DDevice8Vtbl, name) / sizeof(void*)))
 
 typedef HRESULT(__stdcall* SetXf_t)(IDirect3DDevice8*, D3DTRANSFORMSTATETYPE, const D3DMATRIX*);
@@ -46,7 +48,7 @@ static void* g_hook[A_N];
 static int g_slot[A_N];
 static void** g_dvt;
 // each hook still in its chain (placed, and not taken out: a hook without the protocol above it keeps it in, passing
-// straight through). Only one that is not is placed again: xi_place cannot see past such a hook to find it, and placed
+// straight through). Only one that is not is placed again: xi_chain_place cannot see past such a hook to find it, and placed
 // again on top it would be in the chain twice, calling itself through the other forever (the game would hang)
 static int g_in[A_N];
 static int g_on;
@@ -68,8 +70,15 @@ static double g_seen, g_fixed, g_asis, g_again, g_game_ratio, g_vp_ratio;
 static const char kPersp[] =
     "55 8b ec 83 ec 10 d9 45 0c 8d 45 0c d8 0d ? ? ? ? 89 45 f4 8d 45 fc 89 45 f0 d9 5d f8 8b 45 f0 8b 55 f4 d9 45 f8 "
     "d9 fb d9 1a d9 18 d9 45 0c 8b 45 08 d8 75 fc c7 40 2c 00 00 80 bf";
-uint8_t* xi_find(uint8_t* b, const char* pat);                        // util.c
-int xi_write(void* at, const void* b, int n);
+// n bytes written over the game's code (made writable for the write, then put back; the instruction cache flushed)
+static int xi_write(void* at, const void* b, int n) {
+    DWORD old;
+    if (!VirtualProtect(at, n, PAGE_EXECUTE_READWRITE, &old)) return 0;
+    memcpy(at, b, n);
+    VirtualProtect(at, n, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), at, n);
+    return 1;
+}
 typedef D3DMATRIX*(__stdcall* Persp_t)(D3DMATRIX*, float, float, float, float);
 #define AS_CALLS 16
 static uint8_t* g_image;          // the game's image (FFXiMain.dll, or what xiwide_image set: the tests)
@@ -282,8 +291,8 @@ EXPORT int xiwide(void* dev, int on) {
         g_slot[A_SETRT] = SLOT(SetRenderTarget); g_hook[A_SETRT] = (void*)as_setrt;
         g_slot[A_RESET] = SLOT(Reset);           g_hook[A_RESET] = (void*)as_reset;
         for (int i = 0; i < A_N; i++) {          // (a hook still in its chain from before stays where it is)
-            if (!g_in[i] && xi_place(g_dvt, g_slot[i], g_hook[i], &g_next[i]) != 0) g_in[i] = 1;
-            chain_register(g_hook[i], &g_next[i]);
+            if (!g_in[i]) { xi_chain_place(g_dvt, g_slot[i], g_hook[i], &g_next[i]); g_in[i] = 1; }
+            xi_chain_register(g_hook[i], &g_next[i]);
         }
         ReadScreen(d);
         g_have = 0;
@@ -301,7 +310,7 @@ EXPORT int xiwide(void* dev, int on) {
             NEXT(SetXf_t, A_SETXF)(d, D3DTS_PROJECTION, &g_game);
     }
     g_have = 0;
-    for (int i = 0; i < A_N; i++) if (g_in[i] && xi_leave(g_dvt, g_slot[i], g_hook[i], g_next[i])) g_in[i] = 0;
+    for (int i = 0; i < A_N; i++) if (g_in[i] && xi_chain_unhook(g_dvt, g_slot[i], g_hook[i], g_next[i])) g_in[i] = 0;
     return 1;
 }
 // out[0] on, [1] perspective projections the game set, [2] of them corrected, [3] passed as they were (right already,

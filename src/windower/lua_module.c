@@ -2,7 +2,7 @@
 // load native code with package.loadlib, and the module calls Lua through Windower's LuaCore.dll (an import library
 // made from luacore.def at build time; nothing of Windower's is in the repository). Built only into
 // xiwide-<version>-windower.dll (build.sh); the Ashita DLL has none of this.
-//   on(true | false)   xiwide on or off for the game's device (found by xiwide_device): 1 done, 0 no device yet
+//   on(true | false)   xiwide on or off for the game's device (found by xi_device, xi_find.h): 1 done, 0 no device yet
 //   stats(n)           n numbers (at most 16) from xiwide_stats, as a table indexed from 0
 #include <windows.h>
 #include <stddef.h>
@@ -22,11 +22,11 @@ extern lua_Integer luaL_optinteger(lua_State* L, int narg, lua_Integer def);
 
 int xiwide(void* dev, int on);       // xiwide.c
 void xiwide_stats(double* out);
-void* xiwide_device(void);           // device.c
+#include "../xi_find.h"                // (xi_device: the game's device, found in its own code)
 
 static int l_on(lua_State* L) {
     int on = lua_toboolean(L, 1);
-    void* dev = xiwide_device();
+    void* dev = xi_device(NULL);
     lua_pushinteger(L, xiwide(dev, on));
     return 1;
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-11-29)
+
+- The suite's shared code in place of xiwide's own copies: the hook chain (`xi_chain.c`) and the game-code and
+  device finder (`xi_find.h`), as xihdui keeps them. The same game code is found at the same places; nothing changes
+  in game.
+
 ## 0.3.0 (2026-11-29)
 
 - **Windower 4**: xiwide runs on Windower too (`//xw`), from its own DLL, a Lua module there (Windower's Lua has no

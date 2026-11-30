@@ -29,7 +29,7 @@ from captures on a 2560x1440 (16:9) screen: the character creator's scene (about
   points them back. The device-side correction above stays for anything built another way. The device test finds the
   builder in the game image, checks its 6 calls point at xiwide's, builds the world's 1.686 (made the screen's shape)
   and the shadows' 1 (left square), and checks off puts the calls back.
-- **Placement:** the hooks go in with `xi_place` (`src/chain.c`), as xihdui's do: under hooks that say they must be
+- **Placement:** the hooks go in with `xi_chain_place` (`src/xi_chain.c`, the suite's shared copy), as xihdui's do: under hooks that say they must be
   first (`xi_chain_first`), and never where xiwide's hook is in the chain already.
 
 The game decides what to draw by its own field of view. With a wider view across (the creator: about a third wider),
@@ -73,6 +73,6 @@ each other by exports, no file or setting between them:
 
 ## The hook chain
 
-xiwide's hooks follow the suite's protocol (`src/chain.c`, the same in xihdui, ximap and xiperf): each DLL answers
+xiwide's hooks follow the suite's protocol (`src/xi_chain.c` and `src/xi_find.h`, xihdui's master copies synced by its `tools/suite.py`; the contract is xihdui's `docs/PROTOCOL.md`): each DLL answers
 `xi_chain_next` and `xi_chain_relink` for its hooks, so any of them can leave a chain it is not on top of. xiwide goes
 in under hooks that say `xi_chain_first`, and never where its hook is in the chain already.
