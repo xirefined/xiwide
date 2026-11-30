@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The update check costs a frame almost nothing once it is done: whether the release it found is newer than yours
+  is worked out once, when it is read or found, not every frame, and whether you are in game is asked only while
+  there is something to say (about 2 microseconds less a frame, in each of the suite's addons).
+
 ## 0.4.0 (2026-11-30)
 
 - **Windower: xiwide turns on and off on the thread that draws.** Windower runs its addons on a thread of their own,
