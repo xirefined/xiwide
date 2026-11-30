@@ -2,7 +2,9 @@
 
 `src/xiwide.c`. The game's perspective projections do not always match the viewport they draw into. Measured
 from captures on a 2560x1440 (16:9) screen: the character creator's scene (about 1040 draws) is projected for 4:3
-(m22/m11 = 1.333, so everything is drawn a third too wide), and the world for 1.686 (about 5% too wide).
+(m22/m11 = 1.333, so everything is drawn a third too wide), and the world for 1.686 (about 5% too wide). The
+character select screen's scene is built by the same camera as the world (1.686); with xiwide on it is 1.778 there,
+its shadow pass keeps its square projection, and no texture matrix carries a projection.
 
 - **What changes:** `SetTransform` of a perspective projection (`_34` not 0, `_44` 0; the game's 2D uses an
   orthographic one, left alone) has m11 set to m22 x height / width of the current viewport. m22, the vertical field

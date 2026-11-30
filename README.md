@@ -8,9 +8,9 @@ and xiwide draws them in your screen's shape. Nothing on disk is changed, and it
 
 ## What you get
 
-- Characters, NPCs and buildings their right width, in the world and in the character creator (on a widescreen
-  monitor the game draws the character creator for an old 4:3 screen, a third too wide, and the world about 5% too
-  wide)
+- Characters, NPCs and buildings their right width, in the world, on the character select screen and in the character
+  creator (on a widescreen monitor the game draws the character creator for an old 4:3 screen, a third too wide, and
+  the world and character select about 5% too wide)
 - Lamp and lantern glow where the lamps are
 - The same picture height as before: only the width across is corrected
 - Characters' shadows, the interface and the menus as they were
