@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 (2026-11-29)
+
+- For contributors: `tools/release.sh` packs the release's two zips (Ashita's and Windower's); the DLLs are
+  built without a link time stamp, so the same source gives the same bytes; an unused lookup of xihdui's
+  `xh_shapes` is gone (xiwide never reshapes what xihdui does). Nothing changes in game.
+
 ## 0.3.1 (2026-11-29)
 
 - The suite's shared code in place of xiwide's own copies: the hook chain (`xi_chain.c`) and the game-code and

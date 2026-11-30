@@ -132,32 +132,8 @@ static void CameraBack(void) {
 }
 
 // --- talking with xihdui ---
-// xihdui may reshape some things itself (its HD title screen, its letters): it answers xh_shapes(what) 1 for those, and
-// xiwide leaves them to it. xihdui-<version>.dll is looked for among the loaded modules at most every 3 seconds (it may
-// be loaded or reloaded after xiwide); no module or no answer: xihdui reshapes nothing. xiwide answers xw_aspect() and
-// xw_shapes(what) for xihdui.
-#include <tlhelp32.h>
-typedef int (*Shapes_t)(const char*);
-static Shapes_t g_xh_shapes;
-static DWORD g_xh_looked;
-static Shapes_t XihduiShapes(void) {
-    DWORD now = GetTickCount();
-    if (g_xh_looked && now - g_xh_looked < 3000) return g_xh_shapes;
-    g_xh_looked = now | 1;
-    g_xh_shapes = NULL;
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
-    if (snap == INVALID_HANDLE_VALUE) return NULL;
-    MODULEENTRY32 me; me.dwSize = sizeof me;
-    for (BOOL ok = Module32First(snap, &me); ok; ok = Module32Next(snap, &me)) {
-        if (_strnicmp(me.szModule, "xihdui-", 7)) continue;
-        Shapes_t f = (Shapes_t)(void*)GetProcAddress(me.hModule, "xh_shapes");
-        if (f) g_xh_shapes = f;   // (a reload leaves the old one loaded too: the last listed, the newest, answers)
-    }
-    CloseHandle(snap);
-    return g_xh_shapes;
-}
-// 1 while xihdui says it reshapes what itself
-static int XihduiDoes(const char* what) { Shapes_t f = XihduiShapes(); return f && f(what) == 1; }
+// xiwide reshapes the 3D picture only. xihdui reshapes its own HD title screen and letters, and asks xiwide what it
+// does (xw_aspect, xw_shapes) to fit them; xiwide asks xihdui nothing.
 EXPORT float xw_aspect(void) { return g_on ? g_bb_aspect : 0.0f; }   // the screen shape xiwide projects for; 0 off
 EXPORT int xw_shapes(const char* what) {                              // 1 for what xiwide reshapes now
     if (!g_on || !what) return 0;

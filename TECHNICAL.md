@@ -58,9 +58,7 @@ each other by exports, no file or setting between them:
 - xiwide exports `float xw_aspect(void)` (the screen shape it projects for, width / height; 0 when off) and
   `int xw_shapes(const char* what)` (1 for what it reshapes now: `"3d"`).
 - xihdui exports `int xh_shapes(const char* what)`: 1 for what it reshapes itself (`"title"`, `"glyphs"`). xiwide
-  looks for `xihdui-<version>.dll` among the loaded modules at most every 3 seconds (it may be loaded or reloaded after
-  xiwide), keeps the newest one's export, and leaves to xihdui whatever it answers 1 for. No module or no answer: xiwide
-  does it itself.
+  reshapes only the 3D picture, never those, so it does not ask (until 0.3.2 it had the lookup, never used).
 
 ## Build and test
 
