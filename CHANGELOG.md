@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 (2026-11-29)
+
+- Links, the update check and the bug report point at the xirefined organisation on GitHub
+  (github.com/xirefined/xiwide).
+
 ## 0.3.3 (2026-11-29)
 
 - Windower: older versions' DLLs in the addon folder are deleted when xiwide loads, as on Ashita (one a running

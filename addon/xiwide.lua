@@ -19,7 +19,7 @@
 
 addon.name      = 'xiwide';
 addon.author    = 'petreman';
-addon.version   = '0.3.3';
+addon.version   = '0.3.4';
 addon.desc      = 'The 3D picture in the shape of the screen: the world and the character creator no longer stretched.';
 addon.link      = 'https://github.com/xirefined/xiwide';
 
