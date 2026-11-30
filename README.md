@@ -49,13 +49,13 @@ on Windower). Your setting is kept.
 
 | Command | What it does |
 |---|---|
-| `/xiwide` or `/xw` | Says whether it is on, and what it has done |
+| `/xiwide` or `/xw` (or `/xw status`) | Says whether it is on, and what it has done |
 | `/xw on` or `off` | The 3D picture in your screen's shape (the default) or in the game's own. Remembered |
 | `/xw report` | Copies a bug report to the clipboard |
 | `/xw update` | Says whether the daily check for a newer release is on. `/xw update on` or `off` switches it; `/xw update now` checks at once |
 
-On Windower, type `//xw` in place of `/xw`: `//xw`, `//xw on` and `//xw off` work there; there is no bug report or
-update check.
+On Windower, type `//xiwide` or `//xw` in place of `/xw`: `//xw`, `//xw status`, `//xw on` and `//xw off` work there;
+there is no bug report or update check.
 
 ## Settings
 
@@ -95,7 +95,7 @@ Other addons and plugins:
 
 - **Nothing happens after `/addon load xiwide`:** check the folder is `addons\xiwide` (not `addons\xiwide\xiwide`
   or `addons\xiwide-main`).
-- **"xiwide-<version>.dll is missing" (or it won't load):** your antivirus may have removed it. Restore it and add an
+- **"xiwide-<version>.dll is missing" (on Windower "xiwide-<version>-windower.dll is missing"), or it won't load:** your antivirus may have removed it. Restore it and add an
   exception for `addons\xiwide`.
 - **Things at the very edges of the screen appear late:** the game still decides what to draw for its own, narrower
   view. Report where it happens (below).
@@ -104,7 +104,8 @@ Other addons and plugins:
 - **Linux/Wine:** untested.
 - **A problem to report:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose) and
   paste it (it's on the clipboard, and in `addons\xiwide\report.txt`). It holds the versions and your graphics setup,
-  and no paths or names.
+  and no paths or names. The report needs the DLL loaded: if `/xw` says the DLL is not loaded, fix that first (above),
+  or describe the problem in the issue and copy in the message xiwide gave.
 
 ## Uninstall
 

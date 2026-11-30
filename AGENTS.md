@@ -37,7 +37,8 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 | The DLLs and the device test against the game's code, on Windows' d3d8 and the game's DXVK | `bash build.sh` (`XIWIDE_GAME` in `local.env`) | anyone with the game |
 
 GitHub runs the checks marked anyone, and refuses game files and built files. Installing: `install.ps1`
-(`-Windower <folder>` for Windower's).
+builds and tests (unless `-SkipBuild`), then installs into Ashita's `addons\xiwide`; it stops without an Ashita folder
+(`-Ashita <folder>` or `XIWIDE_ASHITA`). `-Windower <folder>` installs Windower's copy as well, never instead.
 
 ## Rules specific to xiwide
 

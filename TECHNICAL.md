@@ -101,7 +101,14 @@ Making one: `py -3 tools/cut.py [--minor | --major | --version X] [--dry-run]`. 
 `## Unreleased` is empty; picks the release (0.3.4.x gives 0.3.5; `--minor` 0.4.0; `--major` 1.0.0); renames
 `## Unreleased` to `## 0.4.0 (<date>)`; sets the version in both entries; runs the Lua tests and `build.sh` in WSL
 (and puts every file back if one fails); commits `0.4.0: release` and tags `v0.4.0` (annotated). It pushes nothing.
-Then `bash tools/release.sh` in a fresh clone at the tag packs the zips. Publishing is the maintainer's.
+(`bash tools/release.sh` in a fresh clone at the tag packs the zips, to look at them locally.)
+
+Pushing the tag makes the GitHub release: `git push origin v0.4.0`, the tag on its own (GitHub starts no workflow when
+more than three tags are pushed at once). The tag runs `.github/workflows/release.yml` (the same file in every
+xirefined repo) on GitHub's Ubuntu runner: it runs `tools/release.sh`, checks every zip is that version's, writes
+`SHA256SUMS.txt`, and creates the release "xiwide 0.4.0", its notes the `## 0.4.0 (<date>)` section of `CHANGELOG.md`
+and the SHA-256s, with the zips and `SHA256SUMS.txt` attached. It is marked a pre-release while the workflow's
+`PRERELEASE` is `'true'`. Pushing the tag is the maintainer's.
 
 ## The hook chain
 
