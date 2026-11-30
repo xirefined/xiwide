@@ -69,9 +69,30 @@ each other by exports, no file or setting between them:
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`.
 - `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
   (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs; it stops
-  if the two entries' versions differ or CHANGELOG.md has no section for the version. The DLLs are built without a
-  link time stamp, so the same source gives the same bytes. Nothing is published.
+  if the two entries' versions differ, the version is a build (below), CHANGELOG.md has no section for it, or lines
+  are left under `## Unreleased`. The DLLs are built without a link time stamp, so the same source gives the same
+  bytes. Nothing is published.
 - The test maps the game's code at its own address (0x10000000), so the game's own perspective builder runs in it.
+
+## Releases
+
+Changes land on main one at a time, each tested; players get them in releases, made now and then, so an update notice
+means something worth installing.
+
+- **A release** has three numbers: 0.4.0. Only `tools/cut.py` sets one.
+- **A build between releases** is the last release and one more number, which each change that lands raises:
+  0.3.4.1, 0.3.4.2. It is set in `addon/xiwide.lua` and `windower/xiwide/xiwide.lua`. The DLLs are named by it
+  (`xiwide-0.3.4.1.dll`), so every build has its own file name; both loaders' entries remove older ones at load,
+  whatever their number of parts. Versions sort as numbers (0.3.4 < 0.3.4.1 < 0.3.5), and the update check compares
+  them so.
+- **Each change** adds its lines at the end of `## Unreleased`, at the top of `CHANGELOG.md`: what it does for a
+  player, or `- For contributors:` for what only contributors see.
+
+Making one: `py -3 tools/cut.py [--minor | --major | --version X] [--dry-run]`. It stops if the tree has changes or
+`## Unreleased` is empty; picks the release (0.3.4.x gives 0.3.5; `--minor` 0.4.0; `--major` 1.0.0); renames
+`## Unreleased` to `## 0.4.0 (<date>)`; sets the version in both entries; runs the Lua tests and `build.sh` in WSL
+(and puts every file back if one fails); commits `0.4.0: release` and tags `v0.4.0` (annotated). It pushes nothing.
+Then `bash tools/release.sh` in a fresh clone at the tag packs the zips. Publishing is the maintainer's.
 
 ## The hook chain
 

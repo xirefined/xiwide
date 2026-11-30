@@ -13,7 +13,11 @@ ver="$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$root/addon/xiwide.lua"
 [ -n "$ver" ] || { echo "no addon.version in addon/xiwide.lua"; exit 1; }
 wver="$(sed -n "s/^_addon.version *= *'\([^']*\)'.*/\1/p" "$root/windower/xiwide/xiwide.lua")"
 [ "$ver" = "$wver" ] || { echo "the versions differ: Ashita's $ver, Windower's $wver"; exit 1; }
+[[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$ver is a build, not a release: make one with py -3 tools/cut.py"; exit 1; }
 grep -q "^## $ver " "$root/CHANGELOG.md" || { echo "CHANGELOG.md has no section for $ver"; exit 1; }
+if awk '/^## Unreleased/{u=1; next} /^## /{u=0} u && NF' "$root/CHANGELOG.md" | grep -q .; then
+    echo "CHANGELOG.md has lines under ## Unreleased: release them first (py -3 tools/cut.py)"; exit 1
+fi
 (cd "$root" && bash tests/run.sh) || { echo "the Lua tests failed (tests/run.sh)"; exit 1; }
 (cd "$root" && bash build.sh) || { echo "the build or its test failed (build.sh)"; exit 1; }
 mkdir -p "$root/build/release"
