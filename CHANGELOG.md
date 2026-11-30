@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-11-30)
 
 - **Windower: xiwide turns on and off on the thread that draws.** Windower runs its addons on a thread of their own,
   and xiwide hooked the graphics device, and on turning off set its projection, from there while the game drew,
