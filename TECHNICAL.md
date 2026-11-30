@@ -39,6 +39,14 @@ its shadow pass keeps its square projection, and no texture matrix carries a pro
   the call and comes off after it. When another hook went over it meanwhile, it is left in, passing through, and never
   put in twice. With no frame in 300 ms the switch is made on the Lua thread: then nothing is drawing (Windower holds
   the game while it loads or unloads an addon).
+- **On Ashita, on the render thread too:** Ashita runs an addon's load, unload and commands on the thread the command
+  came on, not the one drawing (2026-11-30: thread 42716 against 35420); only `d3d_present` comes on the drawing
+  thread. So `addon/xiwide.lua` turns on at the first `d3d_present` after loading and queues a command for the next
+  one. Waiting for the frame, as on Windower, could hold forever (the waiting thread holds the addon's Lua, which
+  Ashita's Present runs before the device's), so the unload is handed to the DLL (`xiwide_later`): it stays loaded
+  (pinned once on), puts a `Present` hook of its own on the device and turns off there at the next frame, then takes
+  the hook out (left in, passing through, under another's; never put in twice). A load settles a waiting off at its
+  first frame (`xiwide_settle`), this DLL's and any other `xiwide-*.dll`'s (a reload to another version).
 
 The game decides what to draw by its own field of view. With a wider view across (the creator: about a third wider),
 things just past the edges it drew for can be missing at the sides.

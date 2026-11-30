@@ -184,6 +184,23 @@ int main(int argc, char** argv) {
     held(dev, D3DTS_PROJECTION, &in);
     CHECK(!memcmp(&in, &p, sizeof p), "off: a projection goes through as it is");
     CHECK(wide(dev, 1) == 1 && dvt[sx] != sx0 && wide(dev, 0) == 1 && dvt[sx] == sx0, "on and off again");
+    {   // Ashita's unload: off handed to the next frame, made at the device's Present by a hook of its own, then out
+        typedef int (*LaterFn)(void*); typedef int (*IntFn)(void);
+        LaterFn later = (LaterFn)GetProcAddress(m, "xiwide_later");
+        IntFn settle = (IntFn)GetProcAddress(m, "xiwide_settle"), pending = (IntFn)GetProcAddress(m, "xiwide_later_pending");
+        void* pres = dvt[15];
+        wide(dev, 1);
+        int r = later ? later(dev) : -1;
+        CHECK(r == 1 && pending() == 1 && dvt[sx] != sx0 && dvt[15] != pres, "unload: off waits for the next frame (still on, a Present hook in)");
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
+        CHECK(pending && pending() == 0 && dvt[sx] == sx0 && dvt[15] == pres, "unload: off made at the Present, its hook out again");
+        wide(dev, 1);
+        r = later ? later(dev) : -1;
+        int s = settle ? settle() : -1;
+        CHECK(r == 1 && s >= 1 && pending() == 0 && dvt[sx] == sx0, "unload: a load first settles it at once (off made)");
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
+        CHECK(dvt[15] == pres && settle && settle() == 0, "unload: its hook out at the next Present; nothing left to settle");
+    }
     // a hook without the chain protocol put in above xiwide's (an Ashita plugin's): off leaves xiwide's in, passing
     // through; on again must not place it a second time (it would be in the chain twice, calling itself: a hang)
     DWORD op;

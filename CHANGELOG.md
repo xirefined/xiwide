@@ -5,7 +5,7 @@
 - **Windower: xiwide turns on and off on the thread that draws.** Windower runs its addons on a thread of their own,
   and xiwide hooked the graphics device, and on turning off set its projection, from there while the game drew,
   which can crash the game in the graphics driver. On and off now wait for the next frame and are made on the game's
-  drawing thread, as on Ashita.
+  drawing thread; on Ashita too (below).
 - For contributors: releases are made now and then, not with every change. Between releases the version is the last
   release and one more number (0.3.4.1), and each change adds its lines here; `tools/cut.py` makes a release, and
   `tools/release.sh` packs only a release (TECHNICAL.md, Releases).
@@ -13,6 +13,11 @@
   GitHub checks (the DLLs compile, the Lua checks) on every pull request.
 - For contributors: a pushed release tag makes the GitHub release (`.github/workflows/release.yml`, the suite's shared
   workflow); on GitHub's runner (`XIREFINED_CI`) build.sh skips the device test, which needs the game.
+- **Ashita: xiwide turns on and off on the thread that draws**, as on Windower. Ashita loads, unloads and runs
+  commands on another thread than the one drawing (seen 2026-11-30: a command on thread 42716, the game drawing on
+  35420), and on and off hook the graphics device and set its projection. xiwide now turns on at the first frame after
+  loading, a command is made at the next frame (its reply a frame later), and the unload is handed to the DLL, which
+  turns off at its next frame. A reload settles a waiting off first, of this version or another.
 
 ## 0.3.4 (2026-11-29)
 

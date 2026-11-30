@@ -32,6 +32,8 @@ local report = require 'xireport';   -- (the suite's bug report: /xw report)
 ffi.cdef[[
     int xiwide(void* dev, int on);
     void xiwide_stats(double* out);
+    int xiwide_later(void* dev);
+    int xiwide_settle(void);
 ]]
 
 local dir = addon.path:gsub('[\\/]+$', '');
@@ -39,6 +41,13 @@ local cfg = dir .. '\\xiwide.cfg';
 local dll_name = ('xiwide-%s.dll'):format(addon.version);
 local lib = nil;
 local on = false;
+-- What changes the game is made on the thread that draws (d3d_present). Ashita runs load, unload and commands on the
+-- thread the command came on, while another draws (2026-11-30: a command on thread 42716, the game drawing on 35420),
+-- and on and off hook the device's vtables and set its projection. So on goes at the first frame after loading, a
+-- command waits for the next frame, and the unload is handed to the DLL (it stays loaded), which turns off at its next
+-- Present.
+local started = false;   -- (the first frame done: on made, if remembered)
+local queued = {};       -- (commands waiting for the next frame)
 local function say(msg) print(chat.header(addon.name):append(chat.message(msg))); end
 local function device() return ffi.cast('void*', AshitaCore:GetDirect3DDevice()); end
 
@@ -104,18 +113,34 @@ ashita.events.register('load', 'load_cb', function ()
     end
     lib = l;
     remove_old_dlls();
-    if (read_on()) then
-        local msg = set(true, true);
-        if (not on) then say(msg); end
-    end
 end);
 
 ashita.events.register('unload', 'unload_cb', function ()
-    if (lib ~= nil and on) then lib.xiwide(device(), 0); end   -- (the game's own projection back)
+    if (lib ~= nil and on) then lib.xiwide_later(device()); end   -- (the game's own projection back, at the next frame)
 end);
+
+local function command(a2)
+    if (a2 == '' or a2 == 'status') then status();
+    elseif (a2 == 'on' or a2 == 'off') then say(set(a2 == 'on'));
+    elseif (a2 == 'report') then say(report.run({ name = 'xiwide', version = addon.version, dir = dir, lines = lines() }));
+    else say('/xiwide (or /xw): on, off, status, report, update.'); end
+end
 
 ashita.events.register('d3d_present', 'present_cb', function ()
     update.step();
+    if (lib == nil) then return; end
+    if (not started) then
+        started = true;
+        lib.xiwide_settle();   -- (a reload: the old unload's off, if its frame has not come yet, made first)
+        if (read_on()) then
+            local msg = set(true, true);
+            if (not on) then say(msg); end
+        end
+    end
+    if (#queued > 0) then
+        local q = queued; queued = {};
+        for _, a2 in ipairs(q) do command(a2); end
+    end
 end);
 
 ashita.events.register('command', 'command_cb', function (e)
@@ -127,8 +152,5 @@ ashita.events.register('command', 'command_cb', function (e)
     local a2 = (args[2] or ''):lower();
     if (update.command({ a2, args[3] and args[3]:lower() }, say)) then return; end   -- (works without the DLL)
     if (lib == nil) then say(dll_name .. ' is not loaded.'); return; end
-    if (a2 == '' or a2 == 'status') then status();
-    elseif (a2 == 'on' or a2 == 'off') then say(set(a2 == 'on'));
-    elseif (a2 == 'report') then say(report.run({ name = 'xiwide', version = addon.version, dir = dir, lines = lines() }));
-    else say('/xiwide (or /xw): on, off, status, report, update.'); end
+    queued[#queued + 1] = a2;   -- (made at the next frame, on the thread that draws)
 end);
