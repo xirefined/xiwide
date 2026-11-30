@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 (2026-11-29)
+
+- Windower: older versions' DLLs in the addon folder are deleted when xiwide loads, as on Ashita (one a running
+  game still holds goes at a later load).
+
 ## 0.3.2 (2026-11-29)
 
 - For contributors: `tools/release.sh` packs the release's two zips (Ashita's and Windower's); the DLLs are

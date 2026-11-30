@@ -16,7 +16,7 @@
 
 _addon.name     = 'xiwide';
 _addon.author   = 'petreman';
-_addon.version  = '0.3.2';
+_addon.version  = '0.3.3';
 _addon.commands = { 'xiwide', 'xw' };
 
 local dir = (windower.addon_path:gsub('[\\/]+$', ''));
@@ -43,7 +43,17 @@ local function status()
         :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[12], s[6], s[9], s[2], s[10] == 1 and 'found' or 'not found'));
 end
 
+-- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one (one the game still
+-- holds, loaded by an earlier version, fails to delete and goes at a later load), as on Ashita
+local function remove_old_dlls()
+    for _, n in ipairs(windower.get_dir(windower.addon_path) or {}) do
+        local l = n:lower();
+        if (l ~= dll_name:lower() and l:match('^xiwide%-[%d%.]+%-windower%.dll$')) then os.remove(windower.addon_path .. n); end
+    end
+end
+
 windower.register_event('load', function ()
+    remove_old_dlls();
     local path = windower.addon_path .. dll_name;
     local open, err = package.loadlib(path, 'luaopen_xiwide');
     if (open == nil) then
