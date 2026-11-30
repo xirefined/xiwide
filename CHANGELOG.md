@@ -5,6 +5,12 @@
 - The update check costs a frame almost nothing once it is done: whether the release it found is newer than yours
   is worked out once, when it is read or found, not every frame, and whether you are in game is asked only while
   there is something to say (about 2 microseconds less a frame, in each of the suite's addons).
+- **Ashita: xiwide turns on and off on the thread that draws**, as on Windower since 0.4.0 (whose note said Ashita
+  already did: it did not). Ashita loads, unloads and runs commands on another thread than the one drawing (seen
+  2026-11-30: a command on thread 42716, the game drawing on 35420), and on and off hook the graphics device and set
+  its projection. xiwide now turns on at the first frame after loading, a command is made at the next frame (its reply
+  a frame later), and the unload is handed to the DLL, which turns off at its next frame. A reload settles a waiting
+  off first, of this version or another.
 
 ## 0.4.0 (2026-11-30)
 

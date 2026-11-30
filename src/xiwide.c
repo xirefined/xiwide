@@ -23,6 +23,7 @@
 // game back its own projection while the device holds the corrected one. Reset makes the back buffer's shape known
 // again. Off puts the game's own projection back.
 #include <windows.h>
+#include <tlhelp32.h>
 #include <d3d8.h>
 #include <math.h>
 #include <stddef.h>
@@ -289,6 +290,71 @@ EXPORT int xiwide(void* dev, int on) {
     for (int i = 0; i < A_N; i++) if (g_in[i] && xi_chain_unhook(g_dvt, g_slot[i], g_hook[i], g_next[i])) g_in[i] = 0;
     return 1;
 }
+// --- Ashita's unload, on the thread that draws. Ashita unloads an addon (and runs its commands) on the thread the
+// command came on, not the one drawing (2026-11-30: a command on thread 42716, the game drawing on 35420), and off
+// takes hooks out of the device's vtables and sets the device's projection back while the game draws. The addon's Lua
+// is gone once it has unloaded, but this DLL stays (pinned once on), so off is handed to it: a Present hook of its own
+// turns it off at the next frame, with no one waiting (a wait could hold the thread that holds the addon's Lua while
+// Ashita's own Present runs that Lua). A load settles a waiting off first, this DLL's and any other xiwide-*.dll's.
+// (Windower's build has lua_module.c's on_render, which waits: Windower's Lua is not in Present's way.)
+typedef HRESULT(__stdcall* Present_t)(void*, const RECT*, const RECT*, HWND, const void*);
+#define V_PRESENT 15
+static volatile LONG g_later;        // 1: an off waits for the next frame
+static void* g_later_dev;
+static void** g_lvt; static void* g_lorig;
+static int g_lin;                    // the Present hook is in (on top, or under another's, passing through)
+static void lput(void* fn) {
+    DWORD old;
+    VirtualProtect(&g_lvt[V_PRESENT], sizeof(void*), PAGE_EXECUTE_READWRITE, &old);
+    g_lvt[V_PRESENT] = fn;
+    VirtualProtect(&g_lvt[V_PRESENT], sizeof(void*), old, &old);
+}
+static HRESULT __stdcall later_present(void* self, const RECT* a, const RECT* b, HWND w, const void* r) {
+    Present_t orig = (Present_t)g_lorig;
+    if (InterlockedExchange(&g_later, 0)) xiwide(g_later_dev, 0);
+    // out again when still on top; under another's hook it stays, passing through, and is used again by the next
+    // unload rather than put in twice (it would call itself)
+    if (g_lvt[V_PRESENT] == (void*)later_present) { lput(g_lorig); g_lin = 0; }
+    return orig(self, a, b, w, r);
+}
+// the addon unloading: off handed to the next frame (1), or made here (0: no device)
+EXPORT int xiwide_later(void* dev) {
+    if (!dev) { xiwide(NULL, 0); return 0; }
+    void** vt = *(void***)dev;
+    g_later_dev = dev;
+    if (!g_lin) {
+        if (vt[V_PRESENT] == (void*)later_present) g_lin = 1;   // (left under another's hook before)
+        else { g_lvt = vt; g_lorig = vt[V_PRESENT]; lput((void*)later_present); g_lin = 1; }
+    }
+    InterlockedExchange(&g_later, 1);
+    return 1;
+}
+// this DLL's off still waiting, made now (on the thread that draws)
+EXPORT int xiwide_settle_own(void) {
+    if (!InterlockedExchange(&g_later, 0)) return 0;
+    xiwide(g_later_dev, 0);
+    return 1;
+}
+// the addon loading, at its first frame: a waiting off made now, this DLL's and any other xiwide DLL's in the game (a
+// reload to another version loads a DLL of another name; the old one's late off would take the new one's place in
+// the chains and the game's builder). The number made.
+EXPORT int xiwide_settle(void) {
+    int n = xiwide_settle_own();
+    HMODULE self = NULL;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&xiwide_settle, &self);
+    HANDLE sn = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+    if (sn == INVALID_HANDLE_VALUE) return n;
+    MODULEENTRY32 me = { .dwSize = sizeof me };
+    for (BOOL ok = Module32First(sn, &me); ok; ok = Module32Next(sn, &me)) {
+        if (me.hModule == self || _strnicmp(me.szModule, "xiwide-", 7)) continue;
+        int (*other)(void) = (int (*)(void))GetProcAddress(me.hModule, "xiwide_settle_own");
+        if (other) n += other();
+    }
+    CloseHandle(sn);
+    return n;
+}
+EXPORT int xiwide_later_pending(void) { return g_later != 0; }   // (the tests)
+
 // out[0] on, [1] perspective projections the game set, [2] of them corrected, [3] passed as they were (right already,
 // or a target not of the screen's shape), [4] set again after the viewport or target changed, [5] the game's last
 // m22 / m11 (the shape it projected for), [6] the viewport's last width / height, [7] the game's builder's calls
