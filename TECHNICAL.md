@@ -165,8 +165,8 @@ means something worth installing.
 
 - **The version in the repo is always a release's** (three numbers: 0.4.0): the last one, until the next is made.
   Only a release sets it in `addon/xiwide.lua` and `windower/xiwide/xiwide.lua`; no change and no pull request does.
-- **A build between releases** is the last release and a fourth number: how many commits along main's line the build
-  is from that release (0.4.0.3). It comes from git when you build (`python tools/xiver.py build`), never a commit:
+- **A build between releases** is the last release and a fourth number: how many commits it has since that release,
+  merged branches' too (0.4.0.3). It comes from git when you build (`python tools/xiver.py build`), never a commit:
   `install.ps1` names the DLLs with it (`xiwide-0.4.0.3.dll`) and writes it into the entries it installs, so every
   build has its own file name; both loaders' entries remove other versions' DLLs at load, whatever their number of
   parts. Versions sort as numbers (0.4.0 < 0.4.0.3 < 0.4.1), and the update check compares them so.
