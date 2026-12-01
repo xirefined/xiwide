@@ -110,7 +110,8 @@ Making one: `py -3 tools/cut.py [--minor | --major | --version X] [--dry-run]`. 
 `## Unreleased` is empty; picks the release (0.3.4.x gives 0.3.5; `--minor` 0.4.0; `--major` 1.0.0); renames
 `## Unreleased` to `## 0.4.0 (<date>)`; sets the version in both entries; runs the Lua tests and `build.sh` in WSL
 (and puts every file back if one fails); commits `0.4.0: release` and tags `v0.4.0` (annotated). It pushes nothing.
-(`bash tools/release.sh` in a fresh clone at the tag packs the zips, to look at them locally.)
+(`bash tools/release.sh` in a fresh clone at the tag packs the zips, to look at them locally; without the game set
+up, run it as `XIREFINED_CI=1 bash tools/release.sh`.)
 
 Pushing the tag makes the GitHub release: `git push origin v0.4.0`, the tag on its own (GitHub starts no workflow when
 more than three tags are pushed at once). The tag runs `.github/workflows/release.yml` (the same file in every
