@@ -124,7 +124,8 @@ tag on GitHub's Ubuntu runner, checks every zip is that version's, writes `SHA25
 the release commit is GitHub's.
 
 GitHub has no game, so the release skips the device test (`XIREFINED_CI`): build main with the game (`bash build.sh`
-or `install.ps1`) before releasing it.
+or `install.ps1`) before releasing it. To look at a release's zips locally: `bash tools/release.sh` in a fresh clone
+at its tag (`XIREFINED_CI=1 bash tools/release.sh` without the game set up).
 
 If main is protected so that GitHub Actions may not push to it: a repository secret `RELEASE_TOKEN` (a token that may),
 or let GitHub Actions bypass the rule. A release run that failed after the tag was pushed: Actions, **release**, Run
