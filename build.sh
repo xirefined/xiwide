@@ -1,10 +1,12 @@
 #!/bin/bash
-# Builds build/xiwide-<version>.dll (32-bit, for FFXI; the version is addon/xiwide.lua's) and the test, then runs the
+# Builds build/xiwide-<version>.dll (32-bit, for FFXI) and the test, then runs the
 # test against the game's code: the installed FFXiMain.dll unpacked (tools/unpack.py, again when the DLL is newer), on
 # Windows' Direct3D 8 and on the game's DXVK (its d3d8.dll/d3d9.dll beside a copy of the test win the DLL search).
 # The Lua checks are tests/run.sh: every addon file loads, the Windower files (windower/MANIFEST) are plain Lua 5.1,
 # and the suite bug report's test.
-#   bash build.sh [--no-test]
+#   bash build.sh [--no-test] [version]
+# The version names the DLLs: the one given (install.ps1 gives this checkout's build, tools/xiver.py build: 0.4.0.3),
+# else the one in the repo (addon/xiwide.lua's, a release's).
 # Settings for this machine go in local.env (not committed):
 #   XIWIDE_GAME=/path/to/FINAL FANTASY XI      the game: its FFXiMain.dll, and its d3d8.dll/d3d9.dll if DXVK
 #   XIWIDE_ASHITA=C:\path\to\ashita            for install.ps1
@@ -13,9 +15,14 @@ here="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$here/local.env" ]; then   # KEY=value lines, read as written (values may hold spaces)
     while IFS='=' read -r k v; do v="${v%$'\r'}"; case "$k" in XIWIDE_*) [ -z "${!k}" ] && export "$k=$v";; esac; done < "$here/local.env"
 fi
-notest=0; [ "$1" = "--no-test" ] && notest=1
-ver="$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/addon/xiwide.lua")"
-[ -n "$ver" ] || { echo "no addon.version in addon/xiwide.lua"; exit 1; }
+notest=0; ver=
+for a in "$@"; do case "$a" in --no-test) notest=1;; *) ver="$a";; esac; done
+cver="$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$here/addon/xiwide.lua")"
+[ -n "$cver" ] || { echo "no addon.version in addon/xiwide.lua"; exit 1; }
+wver="$(sed -n "s/^_addon.version *= *'\([^']*\)'.*/\1/p" "$here/windower/xiwide/xiwide.lua")"
+[ "$wver" = "$cver" ] || { echo "windower/xiwide/xiwide.lua says $wver, addon/xiwide.lua $cver: make them the same"; exit 1; }
+ver="${ver:-$cver}"
+[[ "$ver" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "$ver is not a version"; exit 1; }
 out="$here/build"
 mkdir -p "$out"
 cc=i686-w64-mingw32-gcc
@@ -26,8 +33,6 @@ $cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -Wl,--no-insert-time
 wdll="$out/xiwide-$ver-windower.dll"
 i686-w64-mingw32-dlltool -d "$here/src/windower/luacore.def" -l "$out/libluacore.a" -D LuaCore.dll
 $cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -Wl,--no-insert-timestamp -o "$wdll" "$here/src/xiwide.c" "$here"/src/windower/*.c "$out/libluacore.a" -Wl,--kill-at
-wver="$(sed -n "s/^_addon.version *= *'\([^']*\)'.*/\1/p" "$here/windower/xiwide/xiwide.lua")"
-[ "$wver" = "$ver" ] || { echo "windower/xiwide/xiwide.lua says $wver, addon/xiwide.lua $ver: make them the same"; exit 1; }
 $cc -O2 -Wall -o "$out/test.exe" "$here/tests/test.c" -lm
 echo "built build/xiwide-$ver.dll and xiwide-$ver-windower.dll"
 [ $notest = 1 ] && exit 0
@@ -50,8 +55,8 @@ if [ -n "$game" ] && [ -f "$game/FFXiMain.dll" ]; then
         echo "no DXVK d3d8.dll/d3d9.dll in XIWIDE_GAME: the DXVK run skipped"
     fi
 elif [ -n "$XIREFINED_CI" ]; then
-    # (on GitHub's runner, for a release: there is no game there; the device test ran at the local release step)
-    echo "XIREFINED_CI: no game here, the device test skipped (it ran at the local release step)"
+    # (on GitHub's runner, for a release: there is no game there; the maintainer's builds, with the game, run it)
+    echo "XIREFINED_CI: no game here, the device test skipped (it needs the game)"
 else
     echo "no game (XIWIDE_GAME in local.env): the device test skipped"; bad=1
 fi

@@ -21,11 +21,13 @@ On Windower, paste what `//xw` says instead. Ideas have a form there too.
 - **The addon** is Lua: edit it in the loader's folder or copy it there, then `/addon reload xiwide` (`//lua reload xiwide`).
 - **The DLL:** `bash build.sh --no-test` on Linux or WSL (needs gcc-mingw-w64-i686, python3, luajit). TECHNICAL.md says what else a full
   build takes.
-- **Tests:** `bash tests/run.sh` (LuaJIT). GitHub runs them and the DLL build on every pull request.
-- A pull request says what it fixes or does better and how it was checked, and adds its lines at the end of `## Unreleased` in
-  CHANGELOG.md. AI-written code is accepted if it is stated and has been run.
-- **Releases** are made now and then by the maintainer, not with each change; between them the version has one more number
-  (0.3.4.1). How: [TECHNICAL.md](TECHNICAL.md#releases).
+- **Tests:** `bash tests/run.sh` (LuaJIT); `bash tools/ci.sh` runs them, the DLL build and the rest GitHub runs on every
+  pull request.
+- A pull request says what it fixes or does better and how it was checked, and says what it changes for a player in a small
+  file of its own, `changes/<name>.md` ([how](changes/README.md)). Leave CHANGELOG.md and the version alone: a release
+  writes them, and a pull request that touches either is refused. AI-written code is accepted if it is stated and has been run.
+- **Releases** are made now and then by the maintainer, on GitHub, not with each change. A build between them is numbered
+  from git (0.4.0.3). How: [TECHNICAL.md](TECHNICAL.md#releases).
 
 ## Licence
 

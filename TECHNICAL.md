@@ -79,17 +79,21 @@ each other by exports, no file or setting between them:
 
 ## Build and test
 
-- `bash build.sh` (in WSL, with mingw-w64's `i686-w64-mingw32-gcc`) builds `build/xiwide-<version>.dll` and the
-  test, unpacks the installed `FFXiMain.dll` (`tools/unpack.py`: its code is LZSS-packed in the file) and runs the
-  test on Windows' Direct3D 8 and on the game's DXVK. `local.env` (not committed) says where the game is
-  (`XIWIDE_GAME`, a WSL path) and Ashita (`XIWIDE_ASHITA`). Without the game the build fails, so it never passes
-  untested: `XIREFINED_CI=1` skips the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
-- `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`.
+- `bash build.sh [--no-test] [version]` (in WSL, with mingw-w64's `i686-w64-mingw32-gcc`) builds
+  `build/xiwide-<version>.dll` and the test, unpacks the installed `FFXiMain.dll` (`tools/unpack.py`: its code is
+  LZSS-packed in the file) and runs the test on Windows' Direct3D 8 and on the game's DXVK. The version is the one
+  given, else the repo's (a release's). `local.env` (not committed) says where the game is (`XIWIDE_GAME`, a WSL path)
+  and Ashita (`XIWIDE_ASHITA`). Without the game the build fails, so it never passes untested: `XIREFINED_CI=1` skips
+  the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
+- `bash tools/ci.sh` runs what needs no game: both DLLs compile, the Lua checks, the Python parses, nothing that must
+  not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`).
+- `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`, as this checkout's build
+  (`python tools\xiver.py build`, below): the DLLs are named with it and the installed entries stamped with it.
 - `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
-  (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs; it stops
-  if the two entries' versions differ, the version is a build (below), CHANGELOG.md has no section for it, or lines
-  are left under `## Unreleased`, and, like `build.sh`, without the game unless `XIREFINED_CI=1` is set. The DLLs are
-  built without a link time stamp, so the same source gives the same bytes. Nothing is published.
+  (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs. It packs
+  only a release as made (`tools/xiver.py packable`: nothing waiting in `changes/`, the changelog's newest section this
+  version's), and, like `build.sh`, not without the game unless `XIREFINED_CI=1` is set. The DLLs are built without a
+  link time stamp, so the same source gives the same bytes. Nothing is published.
 - The test maps the game's code at its own address (0x10000000), so the game's own perspective builder runs in it.
 
 ## Releases
@@ -97,27 +101,41 @@ each other by exports, no file or setting between them:
 Changes land on main one at a time, each tested; players get them in releases, made now and then, so an update notice
 means something worth installing.
 
-- **A release** has three numbers: 0.4.0. Only `tools/cut.py` sets one.
-- **A build between releases** is the last release and one more number, which each change that lands raises:
-  0.3.4.1, 0.3.4.2. It is set in `addon/xiwide.lua` and `windower/xiwide/xiwide.lua`. The DLLs are named by it
-  (`xiwide-0.3.4.1.dll`), so every build has its own file name; both loaders' entries remove older ones at load,
-  whatever their number of parts. Versions sort as numbers (0.3.4 < 0.3.4.1 < 0.3.5), and the update check compares
-  them so.
-- **Each change** adds its lines at the end of `## Unreleased`, at the top of `CHANGELOG.md`: what it does for a
-  player, or `- For contributors:` for what only contributors see.
+- **The version in the repo is always a release's** (three numbers: 0.4.0): the last one, until the next is made.
+  Only a release sets it in `addon/xiwide.lua` and `windower/xiwide/xiwide.lua`; no change and no pull request does.
+- **A build between releases** is the last release and a fourth number: how many commits along main's line the build
+  is from that release (0.4.0.3). It comes from git when you build (`python tools/xiver.py build`), never a commit:
+  `install.ps1` names the DLLs with it (`xiwide-0.4.0.3.dll`) and writes it into the entries it installs, so every
+  build has its own file name; both loaders' entries remove other versions' DLLs at load, whatever their number of
+  parts. Versions sort as numbers (0.4.0 < 0.4.0.3 < 0.4.1), and the update check compares them so.
+- **Each change** says what it does for a player in a file of its own, `changes/<name>.md`
+  ([how](changes/README.md)), or `- For contributors:` for what only contributors see. Nobody edits `CHANGELOG.md`.
+  `python tools/xiver.py pending` lists what the next release would hold; `check` says the repo follows these rules.
 
-Making one: `py -3 tools/cut.py [--minor | --major | --version X] [--dry-run]`. It stops if the tree has changes or
-`## Unreleased` is empty; picks the release (0.3.4.x gives 0.3.5; `--minor` 0.4.0; `--major` 1.0.0); renames
-`## Unreleased` to `## 0.4.0 (<date>)`; sets the version in both entries; runs the Lua tests and `build.sh` in WSL
-(and puts every file back if one fails); commits `0.4.0: release` and tags `v0.4.0` (annotated). It pushes nothing.
-(`bash tools/release.sh` in a fresh clone at the tag packs the zips, to look at them locally.)
+Making one, on GitHub: **Actions, prepare release, Run workflow** on main: patch (0.4.0 to 0.4.1), minor (0.5.0),
+major (1.0.0), or an exact version; "dry run" makes and tests it without pushing anything. The workflow
+(`.github/workflows/prepare-release.yml`) gathers the change files into CHANGELOG.md as `## <version> (<date>)`, in the
+order they came onto main, and deletes them; sets the version in both entries (`tools/xiver.py release`); runs
+`tools/ci.sh` and `tools/release.sh` on that; commits `<version>: release`, tags `v<version>` and pushes both at once
+(nothing, if main moved on meanwhile: run it again). Then `.github/workflows/release.yml` packs the zips again from the
+tag on GitHub's Ubuntu runner, checks every zip is that version's, writes `SHA256SUMS.txt`, and creates the release
+"xiwide <version>", its notes that version's `CHANGELOG.md` section and the SHA-256s, with the zips and
+`SHA256SUMS.txt` attached, marked a pre-release while the workflow's `PRERELEASE` is `'true'`. Pull main afterwards:
+the release commit is GitHub's.
 
-Pushing the tag makes the GitHub release: `git push origin v0.4.0`, the tag on its own (GitHub starts no workflow when
-more than three tags are pushed at once). The tag runs `.github/workflows/release.yml` (the same file in every
-xirefined repo) on GitHub's Ubuntu runner: it runs `tools/release.sh`, checks every zip is that version's, writes
-`SHA256SUMS.txt`, and creates the release "xiwide 0.4.0", its notes the `## 0.4.0 (<date>)` section of `CHANGELOG.md`
-and the SHA-256s, with the zips and `SHA256SUMS.txt` attached. It is marked a pre-release while the workflow's
-`PRERELEASE` is `'true'`. Pushing the tag is the maintainer's.
+GitHub has no game, so the release skips the device test (`XIREFINED_CI`): build main with the game (`bash build.sh`
+or `install.ps1`) before releasing it.
+
+If main is protected so that GitHub Actions may not push to it: a repository secret `RELEASE_TOKEN` (a token that may),
+or let GitHub Actions bypass the rule. A release run that failed after the tag was pushed: Actions, **release**, Run
+workflow, with the tag (a tag already released is left as it is).
+
+A fix for a released version that can't wait: a branch from its tag, the fix and its `changes/` file there, then
+`python tools/xiver.py release <version>`, a commit `<version>: release` and its tag `v<version>`, the tag pushed on its
+own (which runs `release.yml`); then the branch is merged back into main.
+
+`tools/xiver.py`, `tools/test_xiver.py` and the three workflows are the same files in every xirefined repo, synced from
+xihdui by its `tools/suite.py`: change them there.
 
 ## The hook chain
 

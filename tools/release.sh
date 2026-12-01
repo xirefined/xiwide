@@ -5,21 +5,16 @@
 #   xiwide-<version>-windower.zip  Windower 4's: addons/xiwide/ the files windower/MANIFEST lists (its DLL among them)
 # each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md (every relative link in them to a file in the zip, or the
 # packing stops). Extracted into an Ashita v4 folder or a Windower folder, each lands in addons\xiwide. Publishes
-# nothing.
+# nothing. It packs only a release as made (by the "prepare release" workflow: TECHNICAL.md, Releases): nothing waiting
+# in changes/, and the changelog's newest section this version's (tools/xiver.py packable). With XIREFINED_CI set (on
+# GitHub's runner) build.sh skips the device test, which needs the game.
 #   bash tools/release.sh            (in WSL, as build.sh is)
 set -e
 root="$(cd "$(dirname "$0")/.." && pwd)"
-ver="$(sed -n "s/^addon.version *= *'\([^']*\)'.*/\1/p" "$root/addon/xiwide.lua")"
-[ -n "$ver" ] || { echo "no addon.version in addon/xiwide.lua"; exit 1; }
-wver="$(sed -n "s/^_addon.version *= *'\([^']*\)'.*/\1/p" "$root/windower/xiwide/xiwide.lua")"
-[ "$ver" = "$wver" ] || { echo "the versions differ: Ashita's $ver, Windower's $wver"; exit 1; }
-[[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$ver is a build, not a release: make one with py -3 tools/cut.py"; exit 1; }
-grep -q "^## $ver " "$root/CHANGELOG.md" || { echo "CHANGELOG.md has no section for $ver"; exit 1; }
-if awk '/^## Unreleased/{u=1; next} /^## /{u=0} u && NF' "$root/CHANGELOG.md" | grep -q .; then
-    echo "CHANGELOG.md has lines under ## Unreleased: release them first (py -3 tools/cut.py)"; exit 1
-fi
+ver="$(python3 "$root/tools/xiver.py" current)"
+python3 "$root/tools/xiver.py" packable || exit 1
 (cd "$root" && bash tests/run.sh) || { echo "the Lua tests failed (tests/run.sh)"; exit 1; }
-(cd "$root" && bash build.sh) || { echo "the build or its test failed (build.sh)"; exit 1; }
+(cd "$root" && bash build.sh "$ver") || { echo "the build or its test failed (build.sh)"; exit 1; }
 mkdir -p "$root/build/release"
 python3 - "$root" "$ver" <<'EOF'
 import os, re, sys, zipfile

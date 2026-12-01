@@ -128,7 +128,7 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
 ## Build it yourself
 
 In Linux or WSL (Ubuntu: `sudo apt install gcc-mingw-w64-i686 luajit python3`), from a clone at a release tag (main
-carries a build number between releases, and the packer refuses it):
+holds changes waiting for the next release, and the packer refuses it):
 
 ```bash
 git checkout v<version>

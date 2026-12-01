@@ -16,17 +16,19 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 | `windower/` | Windower 4's entry (`xiwide/xiwide.lua`, plain Lua 5.1, the DLL as a Lua module) and `MANIFEST`, the files its zip takes |
 | `src/` | `xiwide.c` the fix; `xi_chain.c` the hook chain and `xi_find.h` the finder of the game's code and device (the suite's shared copies: synced from xihdui, never edited here); `windower/` the Lua module the Windower DLL adds, and `luacore.def` for its import library |
 | `tests/` | `test.c` the device and code test, `run.sh` the Lua checks (`lua51_check.lua`, `test_xireport.lua`) |
-| `tools/` | `unpack.py` the game's code unpacked for the test, `release.sh` the zips, `cut.py` the release step |
+| `tools/` | `unpack.py` the game's code unpacked for the test, `ci.sh` the checks that need no game, `release.sh` the zips; `xiver.py` (the version, the change files, the changelog) and `test_xiver.py` are the suite's shared copies, as are the three workflows in `.github/workflows/` (`checks.yml`, `prepare-release.yml`, `release.yml`): synced from xihdui by its `tools/suite.py`, never edited here |
+| `changes/` | one file per change waiting for the next release ([README](changes/README.md)) |
 
 ## Making a change
 
 1. Work on a branch. Check `git status` first, and leave uncommitted work that is not yours alone.
 2. Follow the style of the code around it (comment density, names, idiom). Comments say why.
 3. Check it (below), and in the game where it can be seen. State what was checked and what could not be.
-4. Add the change's lines at the end of `## Unreleased` in `CHANGELOG.md` (what it does for a player; `- For contributors:`
-   for the rest), and raise the build number: the last number of the version in `addon/xiwide.lua` and
-   `windower/xiwide/xiwide.lua` (0.3.4.1 to 0.3.4.2; after release 0.4.0, 0.4.0.1). Releases are made only when the
-   maintainer asks (`tools/cut.py`, TECHNICAL.md "Releases").
+4. Describe it in `changes/<name>.md`: the changelog's lines as they will read (what it does for a player;
+   `- For contributors:` for the rest). Never edit `CHANGELOG.md` or the version in `addon/xiwide.lua` and
+   `windower/xiwide/xiwide.lua`: a release writes them. A build's version (0.4.0.3) comes from git
+   (`tools/xiver.py build`), never a commit. Releases are made on GitHub, only when the maintainer asks (TECHNICAL.md
+   "Releases").
 
 ## Checks
 
@@ -35,10 +37,14 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 | Lua checks | `bash tests/run.sh` (needs luajit; WSL on Windows) | anyone |
 | The DLLs compile | `bash build.sh --no-test` (needs gcc-mingw-w64-i686, python3, luajit) | anyone |
 | The DLLs and the device test against the game's code, on Windows' d3d8 and the game's DXVK | `bash build.sh` (`XIWIDE_GAME` in `local.env`) | anyone with the game |
+| Everything that needs no game (what GitHub runs) | `bash tools/ci.sh` | anyone |
+| The version, the change files waiting, this checkout's build | `python tools/xiver.py check` (`pending`, `build`) | anyone |
 
-GitHub runs the checks marked anyone, and refuses game files and built files. Installing: `install.ps1`
-builds and tests (unless `-SkipBuild`), then installs into Ashita's `addons\xiwide`; it stops without an Ashita folder
-(`-Ashita <folder>` or `XIWIDE_ASHITA`). `-Windower <folder>` installs Windower's copy as well, never instead.
+GitHub runs `tools/ci.sh` and `xiver.py check` on every push and pull request (it refuses game files and built files),
+and refuses a pull request that sets a version or edits CHANGELOG.md. Installing: `install.ps1` builds and tests
+(unless `-SkipBuild`) as this checkout's build (`xiver.py build`: the DLLs named with it, the installed entries stamped
+with it), then installs into Ashita's `addons\xiwide`; it stops without an Ashita folder (`-Ashita <folder>` or
+`XIWIDE_ASHITA`). `-Windower <folder>` installs Windower's copy as well, never instead.
 
 ## Rules specific to xiwide
 
@@ -65,7 +71,8 @@ builds and tests (unless `-SkipBuild`), then installs into Ashita's `addons\xiwi
 - Backslashes in shell heredocs get eaten. Write scripts to a file.
 - Line endings are mixed: keep each file's own (`.gitattributes` keeps shell scripts LF). Windows PowerShell 5.1's
   `Get-Content`/`Set-Content` corrupt UTF-8.
-- A running game keeps a DLL of the same name loaded: every build has its own version, so its own DLL name.
+- A running game keeps a DLL of the same name loaded: every build has its own version (one more commit, one more
+  number), so its own DLL name. Uncommitted edits build with their commit's number: commit before installing again.
 
 ## Committing
 
