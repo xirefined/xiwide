@@ -112,6 +112,22 @@ Other addons and plugins:
 `/addon unload xiwide`, delete `addons\xiwide`, and remove the line from your Ashita script (on Windower:
 `//lua unload xiwide`, delete `Windower\addons\xiwide`, and remove its line from `init.txt`).
 
+## Build it yourself
+
+In Linux or WSL (Ubuntu: `sudo apt install gcc-mingw-w64-i686 luajit python3`), from a clone at a release tag (main
+carries a build number between releases, and the packer refuses it):
+
+```bash
+git checkout v<version>
+XIREFINED_CI=1 bash tools/release.sh   # builds, packs build/release/xiwide-<version>.zip and -windower.zip
+```
+
+`bash tests/run.sh` runs the Lua tests, which need no game. The device test runs the game's own code, so it needs the
+game: set `XIWIDE_GAME` (its folder, a WSL path) in `local.env`. Without it the build fails rather than passing untested;
+`XIREFINED_CI=1` skips that test on purpose (GitHub's runner has no game), and `bash build.sh --no-test` builds the
+DLLs alone. GitHub builds each release's zips the same way from its tag (`.github/workflows/release.yml`). More:
+[TECHNICAL.md](TECHNICAL.md#build-and-test).
+
 ## Contributing
 
 Reports, ideas and fixes are welcome: see CONTRIBUTING.md in the

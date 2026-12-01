@@ -82,13 +82,14 @@ each other by exports, no file or setting between them:
 - `bash build.sh` (in WSL, with mingw-w64's `i686-w64-mingw32-gcc`) builds `build/xiwide-<version>.dll` and the
   test, unpacks the installed `FFXiMain.dll` (`tools/unpack.py`: its code is LZSS-packed in the file) and runs the
   test on Windows' Direct3D 8 and on the game's DXVK. `local.env` (not committed) says where the game is
-  (`XIWIDE_GAME`) and Ashita (`XIWIDE_ASHITA`).
+  (`XIWIDE_GAME`, a WSL path) and Ashita (`XIWIDE_ASHITA`). Without the game the build fails, so it never passes
+  untested: `XIREFINED_CI=1` skips the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`.
 - `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
   (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs; it stops
   if the two entries' versions differ, the version is a build (below), CHANGELOG.md has no section for it, or lines
-  are left under `## Unreleased`. The DLLs are built without a link time stamp, so the same source gives the same
-  bytes. Nothing is published.
+  are left under `## Unreleased`, and, like `build.sh`, without the game unless `XIREFINED_CI=1` is set. The DLLs are
+  built without a link time stamp, so the same source gives the same bytes. Nothing is published.
 - The test maps the game's code at its own address (0x10000000), so the game's own perspective builder runs in it.
 
 ## Releases
