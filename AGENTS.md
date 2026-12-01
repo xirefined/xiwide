@@ -58,6 +58,24 @@ with it), then installs into Ashita's `addons\xiwide`; it stops without an Ashit
   both `addon/xiwide.lua`'s ffi declarations and `src/windower/lua_module.c`. What Windower gets is plain Lua 5.1.
 - An image of the game's code (`unpack.py` makes one) is never committed, uploaded or pasted.
 
+## Docs: part of every change
+
+A change isn't done until every doc that states what it changed says the new thing. The docs are public: short
+sentences, "you", plain words, and no one's name, path or PC; "the maintainer" where a role is needed.
+
+| When you change | Also update |
+|---|---|
+| A command, its arguments or its reply | the README's Commands table; the reply or help text in the code |
+| A setting or its default | the README's Settings |
+| Anything a player sees or does differently | a `changes/<name>.md` line, and the README section that describes it |
+| A message the addon prints | the README's Troubleshooting, if it quotes the message |
+| A file, folder, build or test command | TECHNICAL.md (its Map and build section), CONTRIBUTING.md's steps, this file's Checks |
+| How it works (threads, hooks, the game's code) | TECHNICAL.md, and its Invariants if one changes |
+| Something only on Ashita, or only on Windower | say which, wherever the fact is stated |
+
+Before you finish, search the docs for the old name, value or message (`git grep -n "<old>" -- "*.md"`) and fix every
+hit. Then say in your report which docs you changed, or why none needed it.
+
 ## Never
 
 - Commit or share anything of Square Enix's, a capture, or a built file.
