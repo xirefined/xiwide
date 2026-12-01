@@ -1,10 +1,67 @@
 # xiwide: how it works
 
-`src/xiwide.c`. The game's perspective projections do not always match the viewport they draw into. Measured
+The game's perspective projections do not always match the viewport they draw into. Measured
 from captures on a 2560x1440 (16:9) screen: the character creator's scene (about 1040 draws) is projected for 4:3
 (m22/m11 = 1.333, so everything is drawn a third too wide), and the world for 1.686 (about 5% too wide). The
 character select screen's scene is built by the same camera as the world (1.686); with xiwide on it is 1.778 there,
 its shadow pass keeps its square projection, and no texture matrix carries a projection.
+
+## Map
+
+### Contents
+
+- [How it works](#how-it-works) says what xiwide changes, at the game's builder and at the device, and on which thread.
+- [The camera's own aspect value](#the-cameras-own-aspect-value) explains the camera field xiwide sets to match the
+  screen.
+- [Talking with xihdui](#talking-with-xihdui) lists the exports the two DLLs use to ask each other what they reshape.
+- [Build and test](#build-and-test) gives the commands that build, test, install and pack it.
+- [Releases](#releases) explains versions, change files and how a release is made on GitHub.
+- [The hook chain](#the-hook-chain) says how xiwide's hooks share the device with the suite's other DLLs.
+
+### Codemap
+
+| Path | What lives there |
+|---|---|
+| `src/xiwide.c` | The fix itself. It points the game's perspective builder at xiwide's, sets the camera's field, hooks the device, turns off at the next frame after Ashita's unload, and exports `xw_aspect` and `xw_shapes` for xihdui. |
+| `src/windower/lua_module.c`, `src/windower/luacore.def` | Windower's build of the same code, as a Lua C module that runs on and off at the next `Present`. Built only into `xiwide-<version>-windower.dll`. |
+| `src/xi_chain.c`, `src/xi_find.h` | The suite's hook chain and pattern search (xihdui's copies). |
+| `addon/xiwide.lua` | Ashita's entry. It loads the DLL, keeps on or off in `xiwide.cfg`, turns on at the first frame and queues commands for the next. |
+| `addon/xiupdate.lua`, `addon/xireport.lua` | The suite's update check and bug report. |
+| `windower/xiwide/xiwide.lua`, `windower/MANIFEST` | Windower's entry, and the list of files in Windower's zip. |
+| `tests/test.c` | The device test, with the game's code mapped at its own address. It runs on Windows' Direct3D 8 and on the game's DXVK. |
+| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, and the bug report does what its test says. |
+| `tools/unpack.py` | Unpacks `FFXiMain.dll`'s LZSS-packed code for the device test. |
+| `build.sh` | Builds both DLLs and the test, and runs the test against the game's code. |
+| `install.ps1` | Builds, tests and copies the addon into Ashita (and Windower, with `-Windower`), stamped with this checkout's build. |
+| `tools/ci.sh` | The checks that need no game. GitHub runs them on every push and pull request. |
+| `tools/release.sh` | Packs a release's two zips into `build/release/`. |
+| `tools/xiver.py`, `tools/test_xiver.py` | The version and changelog tool, and its test. |
+| `changes/` | One file per change waiting for the next release. `changes/README.md` says how to write one. |
+| `.github/workflows/` | `checks.yml` runs on every push and pull request; `prepare-release.yml` and `release.yml` make a release. |
+
+### Invariants
+
+- **Invariant:** the Lua never touches the device, and on and off (`xiwide()` in `src/xiwide.c`) run only on the
+  thread that draws. On Ashita, `addon/xiwide.lua` calls them in `d3d_present`, and hands the unload's off to a
+  `Present` hook of the DLL's own (`xiwide_later`). On Windower, `src/windower/lua_module.c` runs them in its own
+  `Present` hook while the Lua waits. The exceptions are Windower with no frame for 300 ms, when nothing is drawing,
+  and an off asked with no device at all.
+- **Invariant:** the game's code is found by its bytes, never by an address. The builder and the camera's global come
+  from patterns (`kPersp`, `kCamera`) through `xi_find`, which takes one only when it is in the game's code exactly
+  once. The builder's calls are found by scanning the code for calls to it. If the builder is not found, its calls are
+  left alone and the correction at the device still works.
+- **Invariant:** the 2D and the shadows are never reshaped. An orthographic projection passes as it is. The device
+  correction applies only while the target has the screen's shape and a depth buffer. The builder keeps an aspect of 1.
+- **Invariant:** off puts back only what is still xiwide's. The builder's calls get their saved targets back. The
+  camera's field and the device's projection go back only while they still hold what xiwide set, so a value the game
+  set since is kept.
+- **Invariant:** each build's DLL has a name of its own (`xiwide-<version>.dll`, `xiwide-<version>-windower.dll`).
+  Each entry loads only its own version's DLL, and deletes other versions' at load.
+- **Invariant:** the suite's shared files are changed only in xihdui, whose `tools/suite.py` copies them here. They
+  are `src/xi_chain.c`, `src/xi_find.h`, `addon/xiupdate.lua`, `addon/xireport.lua`, `tests/lua51_check.lua`,
+  `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py` and the three workflows.
+
+## How it works
 
 - **What changes:** `SetTransform` of a perspective projection (`_34` not 0, `_44` 0; the game's 2D uses an
   orthographic one, left alone) has m11 set to m22 x height / width of the current viewport. m22, the vertical field
@@ -57,7 +114,7 @@ it is; a square viewport and back set the projection again; off restores the ori
 on and off again. It runs on Windows' d3d8 and on the game's DXVK (when the game folder has its `d3d8.dll` and
 `d3d9.dll`).
 
-## The camera's own aspect value (0.2.0)
+## The camera's own aspect value
 
 The camera builds its aspect from two fields of its own, 1 / (+0x2e8 x +0x2f0), and the game may read them elsewhere
 (what is at the edges of the view). So +0x2f0 is set to 1 / (+0x2e8 x the screen's aspect) on each perspective
@@ -67,7 +124,7 @@ zone change) is kept as the game's, and put back when xiwide is turned off. Ashi
 field each frame from the window size in the boot configuration, with a factor that left the world at 1.686 on a
 1.778 screen: not needed with xiwide.
 
-## Talking with xihdui (0.2.0)
+## Talking with xihdui
 
 xihdui reshapes some things itself in its HD drawing (its title screen's pictures, its letters). The two DLLs ask
 each other by exports, no file or setting between them:
@@ -87,7 +144,8 @@ each other by exports, no file or setting between them:
   the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
 - `bash tools/ci.sh` runs what needs no game: both DLLs compile, the Lua checks, the Python parses, nothing that must
   not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`).
-- `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide`, as this checkout's build
+- `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide` (`-Windower <folder>`: Windower's
+  build into Windower's), as this checkout's build
   (`python tools\xiver.py build`, below): the DLLs are named with it and the installed entries stamped with it.
 - `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
   (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs. It packs
