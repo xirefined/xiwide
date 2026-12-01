@@ -15,7 +15,7 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 | `addon/` | Ashita's addon: `xiwide.lua` (the DLL through ffi, the commands, `xiwide.cfg`); `xireport.lua` and `xiupdate.lua`, the suite's shared bug report and update check |
 | `windower/` | Windower 4's entry (`xiwide/xiwide.lua`, plain Lua 5.1, the DLL as a Lua module) and `MANIFEST`, the files its zip takes |
 | `src/` | `xiwide.c` the fix; `xi_chain.c` the hook chain and `xi_find.h` the finder of the game's code and device (the suite's shared copies: synced from xihdui, never edited here); `windower/` the Lua module the Windower DLL adds, and `luacore.def` for its import library |
-| `tests/` | `test.c` the device and code test, `run.sh` the Lua checks (`lua51_check.lua`, `test_xireport.lua`) |
+| `tests/` | `test.c` the device and code test, `run.sh` the Lua checks (`lua51_check.lua`, `test_xireport.lua`, `test_status.lua`) |
 | `tools/` | `unpack.py` the game's code unpacked for the test, `ci.sh` the checks that need no game, `release.sh` the zips; `xiver.py` (the version, the change files, the changelog) and `test_xiver.py` are the suite's shared copies, as are the three workflows in `.github/workflows/` (`checks.yml`, `prepare-release.yml`, `release.yml`): synced from xihdui by its `tools/suite.py`, never edited here |
 | `changes/` | one file per change waiting for the next release ([README](changes/README.md)) |
 
@@ -24,6 +24,14 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 1. Work on a branch. Check `git status` first, and leave uncommitted work that is not yours alone.
 2. Follow the style of the code around it (comment density, names, idiom). Comments say why.
 3. Check it (below), and in the game where it can be seen. State what was checked and what could not be.
+   - **Facts about the game come from the game, never a guess:** projection values, the aspect it asks for, which
+     targets and draws are which, how a value behaves as you zone or change resolution. Read them from it (`/xw`, a
+     capture, a log of the value each frame on the test server, the device test's `build/test.log`) before building
+     on them, and say where each came from (the capture, the log, the commit). Not measurable yet? Say so and measure
+     first; don't ship a guess as a fact.
+   - **A picture or video of a fix is of the build that has it:** `/xw` (`//xw` on Windower) starts with the build
+     running and when it loaded. Reload after installing, and check that line before taking it or asking anyone to
+     look.
 4. Describe it in `changes/<name>.md`: the changelog's lines as they will read (what it does for a player;
    `- For contributors:` for the rest). Never edit `CHANGELOG.md` or the version in `addon/xiwide.lua` and
    `windower/xiwide/xiwide.lua`: a release writes them. A build's version (0.4.0.3) comes from git
@@ -44,7 +52,9 @@ GitHub runs `tools/ci.sh` and `xiver.py check` on every push and pull request (i
 and refuses a pull request that sets a version or edits CHANGELOG.md. Installing: `install.ps1` builds and tests
 (unless `-SkipBuild`) as this checkout's build (`xiver.py build`: the DLLs named with it, the installed entries stamped
 with it), then installs into Ashita's `addons\xiwide`; it stops without an Ashita folder (`-Ashita <folder>` or
-`XIWIDE_ASHITA`). `-Windower <folder>` installs Windower's copy as well, never instead.
+`XIWIDE_ASHITA`). `-Windower <folder>` installs Windower's copy as well, never instead; with `XIWIDE_WINDOWER` in
+`local.env`, a plain run installs both (`-AshitaOnly`: Ashita's alone). Install both loaders from one run, never two:
+the version comes from git, and a commit in between names the second run's files with another.
 
 ## Rules specific to xiwide
 

@@ -9,7 +9,7 @@
 * as they are. Each projection keeps its height (the vertical field of view): the picture is as tall as before, and
 * things across it are their right width.
 *
-*   /xiwide or /xw         whether it is on, and what it has done
+*   /xiwide or /xw         the build running and when it loaded; whether it is on, and what it has done
 *   /xw on | off           the 3D picture in the screen's shape / in the game's own (remembered in xiwide.cfg; on by
 *                          default)
 *   /xw report             a bug report (xireport.lua, the suite's): to report.txt and the clipboard
@@ -48,6 +48,7 @@ local on = false;
 -- Present.
 local started = false;   -- (the first frame done: on made, if remembered)
 local queued = {};       -- (commands waiting for the next frame)
+local loaded_at = '?';   -- (when this build loaded: /xw says it first)
 local function say(msg) print(chat.header(addon.name):append(chat.message(msg))); end
 local function device() return ffi.cast('void*', AshitaCore:GetDirect3DDevice()); end
 
@@ -85,6 +86,8 @@ end
 local function status()
     lib.xiwide_stats(stats);
     local s = stats;
+    -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
+    say(('xiwide %s running, loaded at %s.'):format(addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s: %d projections built for the screen by the game%s, %d corrected at the graphics card; the game asked for %.3f, the screen is %.3f (/xw on or off).')
         :format(on and 'on' or 'off', s[9], s[7] > 0 and '' or ' (its builder not found)', s[2], s[12], s[6]));
 end
@@ -99,6 +102,7 @@ local function remove_old_dlls()
 end
 
 ashita.events.register('load', 'load_cb', function ()
+    loaded_at = os.date('%H:%M:%S');
     update.start('xirefined/xiwide');
     local ok, l = pcall(ffi.load, dir .. '\\' .. dll_name);
     if (not ok) then   -- (what a player can do about it: the file missing, or there and refused by Windows)

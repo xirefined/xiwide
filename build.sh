@@ -10,6 +10,7 @@
 # Settings for this machine go in local.env (not committed):
 #   XIWIDE_GAME=/path/to/FINAL FANTASY XI      the game: its FFXiMain.dll, and its d3d8.dll/d3d9.dll if DXVK
 #   XIWIDE_ASHITA=C:\path\to\ashita            for install.ps1
+#   XIWIDE_WINDOWER=C:\path\to\Windower        for install.ps1: both loaders from one run (-AshitaOnly: Ashita's alone)
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$here/local.env" ]; then   # KEY=value lines, read as written (values may hold spaces)

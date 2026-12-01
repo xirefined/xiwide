@@ -31,8 +31,9 @@ request; a reply within a week is normal. How the code works, and where each par
    game: set `XIWIDE_GAME` (its folder, a WSL path) in `local.env` beside the README (not committed). Without it the
    build fails; `bash build.sh --no-test` only builds.
 5. Try it in game: `.\install.ps1 -Ashita <your Ashita folder>` builds, tests and copies xiwide into `addons\xiwide`
-   (add `-Windower <folder>` for Windower). Then `/addon reload xiwide`. `XIWIDE_ASHITA=<folder>` in `local.env` saves
-   typing the folder ([TECHNICAL.md](TECHNICAL.md#build-and-test)). It numbers the build from git (0.4.0.3), so it
+   (add `-Windower <folder>` for Windower too, from the same run). Then `/addon reload xiwide`, and check that `/xw`
+   says the build you installed. `XIWIDE_ASHITA=<folder>` in `local.env` saves typing the folder; with
+   `XIWIDE_WINDOWER=<folder>` there as well, every run installs both (`-AshitaOnly`: Ashita's alone) ([TECHNICAL.md](TECHNICAL.md#build-and-test)). It numbers the build from git (0.4.0.3), so it
    needs Python 3 on Windows too.
 6. Say what changes for players in a small file of its own, `changes/<name>.md` ([how](changes/README.md)): the
    changelog's lines as they will read. Lines only contributors care about start `- For contributors:`. Leave

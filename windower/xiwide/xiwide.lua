@@ -6,7 +6,8 @@
 * match, and corrects any perspective projection still made for another shape as it reaches the graphics card. The
 * game's 2D and the characters' shadows are left as they are.
 *
-*   //xw                 whether it is on, what it has done, and the shape the game itself asked for
+*   //xw                 the build running and when it loaded; whether it is on, what it has done, and the shape
+*                        the game itself asked for
 *   //xw on | off        the 3D picture in the screen's shape / in the game's own (remembered in xiwide.cfg; on by
 *                        default)
 *
@@ -24,6 +25,7 @@ local dll_name = ('xiwide-%s-windower.dll'):format(_addon.version);
 local cfg = dir .. '\\xiwide.cfg';
 local N = nil;
 local want, on = false, false;
+local loaded_at = '?';   -- (when this build loaded: //xw says it first)
 local function say(msg) windower.add_to_chat(207, '[xiwide] ' .. msg); end
 
 local function read_on()
@@ -39,6 +41,8 @@ end
 
 local function status()
     local s = N.stats(13);
+    -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
+    say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s%s. The game asked for %.3f (Config\'s setting, if loaded), the screen is %.3f; %d projections built for the screen, %d corrected at the graphics card; the camera %s.')
         :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[12], s[6], s[9], s[2], s[10] == 1 and 'found' or 'not found'));
 end
@@ -53,6 +57,7 @@ local function remove_old_dlls()
 end
 
 windower.register_event('load', function ()
+    loaded_at = os.date('%H:%M:%S');
     remove_old_dlls();
     local path = windower.addon_path .. dll_name;
     local open, err = package.loadlib(path, 'luaopen_xiwide');

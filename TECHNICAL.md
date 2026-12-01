@@ -29,10 +29,10 @@ its shadow pass keeps its square projection, and no texture matrix carries a pro
 | `addon/xiupdate.lua`, `addon/xireport.lua` | The suite's update check and bug report. |
 | `windower/xiwide/xiwide.lua`, `windower/MANIFEST` | Windower's entry, and the list of files in Windower's zip. |
 | `tests/test.c` | The device test, with the game's code mapped at its own address. It runs on Windows' Direct3D 8 and on the game's DXVK. |
-| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, and the bug report does what its test says. |
+| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and `/xw` and `//xw` start with the build running and when it loaded. |
 | `tools/unpack.py` | Unpacks `FFXiMain.dll`'s LZSS-packed code for the device test. |
 | `build.sh` | Builds both DLLs and the test, and runs the test against the game's code. |
-| `install.ps1` | Builds, tests and copies the addon into Ashita (and Windower, with `-Windower`), stamped with this checkout's build. |
+| `install.ps1` | Builds, tests and copies the addon into Ashita (and Windower, with `-Windower` or `XIWIDE_WINDOWER`), stamped with this checkout's build. |
 | `tools/ci.sh` | The checks that need no game. GitHub runs them on every push and pull request. |
 | `tools/release.sh` | Packs a release's two zips into `build/release/`. |
 | `tools/xiver.py`, `tools/test_xiver.py` | The version and changelog tool, and its test. |
@@ -145,8 +145,12 @@ each other by exports, no file or setting between them:
 - `bash tools/ci.sh` runs what needs no game: both DLLs compile, the Lua checks, the Python parses, nothing that must
   not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`).
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide` (`-Windower <folder>`: Windower's
-  build into Windower's), as this checkout's build
+  build into Windower's as well), as this checkout's build
   (`python tools\xiver.py build`, below): the DLLs are named with it and the installed entries stamped with it.
+  With `XIWIDE_WINDOWER` (the Windower folder) in `local.env`, a plain `.\install.ps1` installs both; `-AshitaOnly`
+  installs Ashita's alone. Install both loaders from one run, never two: the version comes from git, and a commit
+  between two runs names the second's files with another. `/xw` and `//xw` then say the build running and when it
+  loaded, so a reload can be checked.
 - `bash tools/release.sh` (in WSL) runs the Lua tests and `build.sh`, then packs `build/release/xiwide-<version>.zip`
   (Ashita's) and `xiwide-<version>-windower.zip` (the files `windower/MANIFEST` lists), each with the docs. It packs
   only a release as made (`tools/xiver.py packable`: nothing waiting in `changes/`, the changelog's newest section this

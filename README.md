@@ -36,7 +36,8 @@ about 5% too wide. xiwide draws them in your screen's shape instead.
 2. Extract it into your Ashita folder, the one with `ashita-cli.exe` in it (on HorizonXI: `HorizonXI\Game`). The files
    land in `addons\xiwide`.
 3. In game, type `/addon load xiwide`.
-4. Check it works: `/xw` says whether xiwide is on, and what it has corrected.
+4. Check it works: `/xw` says the version running and when it loaded, whether xiwide is on, and what it has
+   corrected.
 
 Optional: to load it every time, add `/addon load xiwide` to your Ashita script. That's the `.txt` file in Ashita's
 `scripts` folder that your launcher profile runs (often `default.txt`). To load the whole suite, see
@@ -47,7 +48,8 @@ Optional: to load it every time, add `/addon load xiwide` to your Ashita script.
 1. Download `xiwide-<version>-windower.zip` from [Releases](https://github.com/xirefined/xiwide/releases).
 2. Extract it into your Windower folder, the one with `Windower.exe` in it. The files land in `addons\xiwide`.
 3. In game, type `//lua load xiwide`.
-4. Check it works: `//xw` says whether xiwide is on, and what it has corrected.
+4. Check it works: `//xw` says the version running and when it loaded, whether xiwide is on, and what it has
+   corrected.
 
 Optional: to load it every time, add `lua load xiwide` to `Windower\scripts\init.txt`.
 
@@ -66,7 +68,7 @@ Type `/xiwide` or `/xw` on Ashita, `//xiwide` or `//xw` on Windower.
 
 | Command | What it does |
 |---|---|
-| `/xw` or `/xw status` | Says whether xiwide is on, and what it has corrected |
+| `/xw` or `/xw status` | Says the version running and when it loaded (`xiwide 0.4.0.3 running, loaded at 10:41:07.`), then whether xiwide is on, and what it has corrected |
 | `/xw on` / `off` | Turns the correction on (the default) or off. Remembered |
 | `/xw report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
 | `/xw update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once. `/xw update` says whether it's on |
