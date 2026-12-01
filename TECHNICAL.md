@@ -109,8 +109,8 @@ means something worth installing.
   build has its own file name; both loaders' entries remove other versions' DLLs at load, whatever their number of
   parts. Versions sort as numbers (0.4.0 < 0.4.0.3 < 0.4.1), and the update check compares them so.
 - **Each change** says what it does for a player in a file of its own, `changes/<name>.md`
-  ([how](changes/README.md)), or `- For contributors:` for what only contributors see. Nobody edits `CHANGELOG.md`.
-  `python tools/xiver.py pending` lists what the next release would hold; `check` says the repo follows these rules.
+  ([how](https://github.com/xirefined/xiwide/blob/main/changes/README.md)), or `- For contributors:` for what only
+  contributors see. Nobody edits `CHANGELOG.md`. `python tools/xiver.py pending` lists what the next release would hold; `check` says the repo follows these rules.
 
 Making one, on GitHub: **Actions, prepare release, Run workflow** on main: patch (0.4.0 to 0.4.1), minor (0.5.0),
 major (1.0.0), or an exact version; "dry run" makes and tests it without pushing anything. The workflow
