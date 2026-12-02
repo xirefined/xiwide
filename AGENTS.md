@@ -14,8 +14,8 @@ One of a suite of seven that work alone or together: xihdui, ximap, xirange, xip
 |---|---|
 | `addon/` | Ashita's addon: `xiwide.lua` (the DLL through ffi, the commands, `xiwide.cfg`); `xireport.lua` and `xiupdate.lua`, the suite's shared bug report and update check |
 | `windower/` | Windower 4's entry (`xiwide/xiwide.lua`, plain Lua 5.1, the DLL as a Lua module) and `MANIFEST`, the files its zip takes |
-| `src/` | `xiwide.c` the fix; `xi_chain.c` the hook chain and `xi_find.h` the finder of the game's code and device (the suite's shared copies: synced from xihdui, never edited here); `windower/` the Lua module the Windower DLL adds, and `luacore.def` for its import library |
-| `tests/` | `test.c` the device and code test, `run.sh` the Lua checks (`lua51_check.lua`, `test_xireport.lua`, `test_status.lua`) |
+| `src/` | `xiwide.c` the fix; `xi_chain.c` the hook chain, `xi_find.h` the finder of the game's code and device and `render_call.h` the calls made on the thread that draws (the suite's shared copies: synced from xihdui, never edited here); `windower/` the Lua module the Windower DLL adds, and `luacore.def` for its import library |
+| `tests/` | `test.c` the device and code test, `test_render_call.c` the suite's render-call test (shared), `run.sh` the Lua checks (`lua51_check.lua`, `test_xireport.lua`, `test_status.lua`) |
 | `tools/` | `unpack.py` the game's code unpacked for the test, `ci.sh` the checks that need no game, `release.sh` the zips; `xiver.py` (the version, the change files, the changelog) and `test_xiver.py` are the suite's shared copies, as are the three workflows in `.github/workflows/` (`checks.yml`, `prepare-release.yml`, `release.yml`): synced from xihdui by its `tools/suite.py`, never edited here |
 | `changes/` | one file per change waiting for the next release ([README](changes/README.md)) |
 

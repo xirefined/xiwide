@@ -31,11 +31,12 @@ matrices, not the game's scenes.
 |---|---|
 | `src/xiwide.c` | The fix itself. It points the game's perspective builder at xiwide's, sets the camera's field, hooks the device, turns off at the next frame after Ashita's unload, and exports `xw_aspect` and `xw_shapes` (what it does, for other addons; none calls them today). |
 | `src/windower/lua_module.c`, `src/windower/luacore.def` | Windower's build of the same code, as a Lua C module that runs on and off at the next `Present`. Built only into `xiwide-<version>-windower.dll`. |
-| `src/xi_chain.c`, `src/xi_find.h` | The suite's hook chain and pattern search (xihdui's copies). |
+| `src/xi_chain.c`, `src/xi_find.h`, `src/render_call.h` | The suite's hook chain, pattern search, and calls made on the thread that draws (xihdui's copies). |
 | `addon/xiwide.lua` | Ashita's entry. It loads the DLL, keeps on or off in `xiwide.cfg`, turns on at the first frame and queues commands for the next. |
 | `addon/xiupdate.lua`, `addon/xireport.lua` | The suite's update check and bug report. |
 | `windower/xiwide/xiwide.lua`, `windower/MANIFEST` | Windower's entry, and the list of files in Windower's zip. |
 | `tests/test.c` | The device test, with the game's code mapped at its own address. It runs on Windows' Direct3D 8 and on the game's DXVK. |
+| `tests/test_render_call.c` | The suite's test of `render_call.h` on a vtable of its own (xihdui's copy): no loop under another hook, a call with no frame never made, a call taken as its time ran out waited for. `build.sh` runs it on Windows. |
 | `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and `/xw` and `//xw` start with the build running and when it loaded (and `//xw report` writes the build and the status to `report.txt`). |
 | `tools/unpack.py` | Unpacks `FFXiMain.dll`'s LZSS-packed code for the device test. |
 | `build.sh` | Builds both DLLs and the test, and runs the test against the game's code. |
@@ -51,8 +52,8 @@ matrices, not the game's scenes.
 - **Invariant:** the Lua never touches the device, and on and off (`xiwide()` in `src/xiwide.c`) run only on the
   thread that draws. On Ashita, `addon/xiwide.lua` calls them in `d3d_present`, and hands the unload's off to a
   `Present` hook of the DLL's own (`xiwide_later`). On Windower, `src/windower/lua_module.c` runs them in its own
-  `Present` hook while the Lua waits. The exceptions are Windower with no frame for 300 ms, when nothing is drawing,
-  and an off asked with no device at all.
+  `Present` hook while the Lua waits, and the unload's off at the next frame (`xiwide_later`), as on Ashita. The one
+  exception is an off asked with no device at all.
 - **Invariant:** the game's code is found by its bytes, never by an address. The builder and the camera's global come
   from patterns (`kPersp`, `kCamera`) through `xi_find`, which takes one only when it is in the game's code exactly
   once. The builder's calls are found by scanning the code for calls to it. If the builder is not found, its calls are
@@ -65,8 +66,9 @@ matrices, not the game's scenes.
 - **Invariant:** each build's DLL has a name of its own (`xiwide-<version>.dll`, `xiwide-<version>-windower.dll`).
   Each entry loads only its own version's DLL, and deletes other versions' at load.
 - **Invariant:** the suite's shared files are changed only in xihdui, whose `tools/suite.py` copies them here. They
-  are `src/xi_chain.c`, `src/xi_find.h`, `addon/xiupdate.lua`, `addon/xireport.lua`, `tests/lua51_check.lua`,
-  `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py` and the three workflows.
+  are `src/xi_chain.c`, `src/xi_find.h`, `src/render_call.h`, `tests/test_render_call.c`, `addon/xiupdate.lua`,
+  `addon/xireport.lua`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py`
+  and the three workflows.
 
 ## How it works
 
@@ -99,17 +101,20 @@ matrices, not the game's scenes.
   first (`xi_chain_first`), and never where xiwide's hook is in the chain already.
 - **On Windower, on the render thread:** Windower runs its addons' Lua on a thread of its own while the game draws,
   and the device is not made for two threads. So the Windower module (`src/windower/lua_module.c`) makes on and off
-  at the next `Present`, on the thread that draws, while the Lua waits. A `Present` hook of its own goes on top for
-  the call and comes off after it. When another hook went over it meanwhile, it is left in, passing through, and never
-  put in twice. With no frame in 300 ms the switch is made on the Lua thread: then nothing is drawing (Windower holds
-  the game while it loads or unloads an addon).
+  at the next `Present`, on the thread that draws, while the Lua waits (`src/render_call.h`, the suite's shared copy).
+  A `Present` hook of its own goes on top for the call and comes off after it. When another hook went over it
+  meanwhile, it is left in, passing through, and never put in twice. A switch is never made on the Lua thread: with no
+  frame in 2 seconds (a minimised window, a loading screen that stalls, Windower holding the game) it is not made, and
+  `windower/xiwide/xiwide.lua` tries the switch wanted again at each frame until it is. The unload hands off to the DLL
+  (`xiwide_later`), as on Ashita: Windower may hold the game while it unloads an addon.
 - **On Ashita, on the render thread too:** Ashita runs an addon's load, unload and commands on the thread the command
   came on, not the one drawing (2026-11-30: thread 42716 against 35420); only `d3d_present` comes on the drawing
   thread. So `addon/xiwide.lua` turns on at the first `d3d_present` after loading and queues a command for the next
   one. Waiting for the frame, as on Windower, could hold forever (the waiting thread holds the addon's Lua, which
-  Ashita's Present runs before the device's), so the unload is handed to the DLL (`xiwide_later`): it stays loaded
-  (pinned once on), puts a `Present` hook of its own on the device and turns off there at the next frame, then takes
-  the hook out (left in, passing through, under another's; never put in twice). A load settles a waiting off at its
+  Ashita's Present runs before the device's), so the unload is handed to the DLL (`xiwide_later`, `render_later` of
+  `src/render_call.h`): it stays loaded (pinned once on), puts a `Present` hook of its own on the device and turns off
+  there at the next frame, then takes the hook out (left in, passing through, under another's; never put in twice).
+  Should that hand-off fail, off is not made at all rather than beside the game's drawing. A load settles a waiting off at its
   first frame (`xiwide_settle`), this DLL's and any other `xiwide-*.dll`'s (a reload to another version).
 
 The game decides what to draw by its own field of view. With a wider view across (the creator: about a third wider),

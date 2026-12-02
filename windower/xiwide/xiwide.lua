@@ -45,7 +45,7 @@ local function status()
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
     say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s%s. The screen is %.3f, the game asked for %.3f (Config\'s setting, if loaded); %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card; the camera %s.')
-        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[13], s[12], s[9], s[7] > 0 and ' (0: the game already asked for it)' or ' (its builder not found)', s[2], s[10] == 1 and 'found' or 'not found'));
+        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or (on and not want) and ' (off at the game\'s next frame)' or '', s[13], s[12], s[9], s[7] > 0 and ' (0: the game already asked for it)' or ' (its builder not found)', s[2], s[10] == 1 and 'found' or 'not found'));
 end
 
 -- //xw report: what a bug report needs, in report.txt beside the addon, as the suite's other addons write theirs on
@@ -95,13 +95,22 @@ windower.register_event('load', function ()
     want = read_on();
 end);
 
--- (the game's device may not be there yet when Windower loads the addon: tried each frame until it is)
+-- on() is made on the thread that draws at the game's next frame (src/windower/lua_module.c), never on Windower's own
+-- thread: 1 done, 0 no device yet, -1 no frame came in 2 seconds (not made). So the switch wanted is tried at each frame
+-- until it is made: the game's device may not be there yet when Windower loads the addon, and a command may come while
+-- the game draws no frame.
+local function switch()
+    local r = N.on(want);
+    if (r ~= -1) then on = want and r == 1; end
+end
 windower.register_event('prerender', function ()
-    if (N ~= nil and want and not on) then on = N.on(true) == 1; end
+    if (N ~= nil and want ~= on) then switch(); end
 end);
 
+-- (the game's own projection and camera value back at the next frame, no one waiting: Windower may hold the game while
+-- it unloads an addon)
 windower.register_event('unload', function ()
-    if (N ~= nil and on) then N.on(false); end   -- (the game's own projection and camera value back)
+    if (N ~= nil and on and N.later() == 2) then say('Could not hand the switch off to the game\'s next frame: the 3D picture stays in the screen\'s shape until xiwide loads again.'); end
 end);
 
 windower.register_event('addon command', function (cmd)
@@ -110,13 +119,12 @@ windower.register_event('addon command', function (cmd)
     if (cmd == '' or cmd == 'status') then status();
     elseif (cmd == 'on') then
         want = true; save_on(true);
-        on = N.on(true) == 1;
-        say(on and 'The 3D picture in the shape of the screen (remembered).' or 'On as soon as the game\'s graphics are there (remembered).');
+        switch();
+        say(on and 'The 3D picture in the shape of the screen (remembered).' or 'On as soon as the game draws with its graphics (remembered).');
     elseif (cmd == 'off') then
         want = false; save_on(false);
-        if (on) then N.on(false); end
-        on = false;
-        say('The 3D picture in the game\'s own shape (remembered).');
+        if (on) then switch(); end
+        say(on and 'Off as soon as the game draws a frame (remembered).' or 'The 3D picture in the game\'s own shape (remembered).');
     elseif (cmd == 'report') then say(report());
     else say('//xiwide (or //xw): on, off, status, report.'); end
 end);
