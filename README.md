@@ -70,7 +70,7 @@ Type `/xiwide` or `/xw` on Ashita, `//xiwide` or `//xw` on Windower.
 
 | Command | What it does |
 |---|---|
-| `/xw` or `/xw status` | Says the version running and when it loaded (`xiwide 0.4.0.3 running, loaded at 10:41:07.`), then whether xiwide is on, and what it has corrected |
+| `/xw` or `/xw status` | Says the version running and when it loaded (`xiwide 0.4.0 running, loaded at 10:41:07.`), then whether xiwide is on, and what it has corrected |
 | `/xw on` / `off` | Turns the correction on (the default) or off. Remembered |
 | `/xw report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
 | `/xw update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once. `/xw update` says whether it's on |
@@ -112,22 +112,26 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
 
 - **Nothing happens after loading it:** the folder must be `addons\xiwide`, not `addons\xiwide\xiwide` or
   `addons\xiwide-main`. Move the files so `xiwide.lua` is directly in `addons\xiwide`.
-- **"`xiwide-<version>.dll` is missing"** (on Windower, `xiwide-<version>-windower.dll`), **or it won't load:** your
-  antivirus may have removed it. Restore it and add an exception for `addons\xiwide`.
+- **"`xiwide-<version>.dll` is missing"** (on Windower, `xiwide-<version>-windower.dll`): the zip was only partly
+  extracted, or your antivirus removed the DLL. Extract the whole zip into your Ashita or Windower folder again. It puts
+  the DLL in `addons\xiwide`, beside `xiwide.lua`. Then reload.
+- **"... could not be loaded":** your antivirus may have quarantined or blocked the DLL. Restore it, add an exception
+  for `addons\xiwide`, then reload.
 - **Things at the very edges of the screen appear late:** the game still decides what to draw for its own, narrower
   view. Report where it happens (below).
 - **After a game update:** most updates don't stop xiwide, since it finds the code it needs wherever an update moves
   it. When it can't, `/xw` says so, and it still corrects the picture on its way to the graphics card.
 - **To report a problem:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose)
-  and paste it. On Windower, type `//xw report` and attach `addons\xiwide\report.txt` instead. On Ashita the report
+  and paste it: on Ashita it's on the clipboard. On Windower, type `//xw report` and attach `addons\xiwide\report.txt`
+  instead. On Ashita the report
   holds the versions, your graphics setup and what xiwide has done; on Windower, xiwide's version and what it has done.
-  Neither holds paths or names. It needs the DLL: if
-  `/xw` says the DLL isn't loaded, fix that first (above), or describe the problem in the issue with xiwide's message.
+  Neither holds paths or names. It needs the DLL: if `/xw` says **"`xiwide-<version>.dll` is not loaded."**, fix that
+  first (above), or describe the problem in the issue with xiwide's message.
 
 ## Uninstall
 
 1. Type `/addon unload xiwide` (Windower: `//lua unload xiwide`).
-2. Delete `addons\xiwide`. Your setting goes with it.
+2. Close the game, then delete `addons\xiwide`: its DLL stays in use until the game closes. Your setting goes with it.
 3. Remove its line from your Ashita script (Windower: `scripts\init.txt`).
 4. Optional, on Ashita: delete `config\addons\xiwide` too. It holds the update check's on/off and its last answer.
 

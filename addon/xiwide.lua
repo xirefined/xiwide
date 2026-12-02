@@ -108,7 +108,7 @@ ashita.events.register('load', 'load_cb', function ()
     if (not ok) then   -- (what a player can do about it: the file missing, or there and refused by Windows)
         local f = io.open(dir .. '\\' .. dll_name, 'rb');
         if (f == nil) then
-            say(dll_name .. ' is missing. Extract the whole release zip over the addon folder (the DLL goes beside xiwide.lua), then /addon reload xiwide.');
+            say(dll_name .. ' is missing. Extract the whole release zip into the Ashita folder (it puts the DLL in addons\\xiwide, beside xiwide.lua), then /addon reload xiwide.');
         else
             f:close();
             say(dll_name .. ' could not be loaded (' .. tostring(l) .. '). If your antivirus quarantined or blocked it, allow it, then /addon reload xiwide.');
