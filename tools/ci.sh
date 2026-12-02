@@ -12,6 +12,15 @@ step 'Lua tests'; bash tests/run.sh
 step 'Python parses'; python3 -m compileall -q tools tests
 step 'The docs agree with the repo'; python3 -I tools/docscheck.py
 step 'Nothing that must not be shared'
-bad=$(git ls-files | grep -iE '\.(tex|bin|dat|dll|exe|npz|bmp|log|ttf|otf|ttc)$' || true)
-if [ -n "$bad" ]; then echo "$bad"; exit 1; fi
-echo "ci: every check passed"
+# (git can't read a worktree made on Windows from WSL: its .git names a Windows path. Then this check is skipped and
+# says so, never passed unchecked; on GitHub, where it must run, that fails.)
+skipped=''
+if files=$(git ls-files 2>/dev/null); then
+    bad=$(echo "$files" | grep -iE '\.(tex|bin|dat|dll|exe|npz|bmp|log|ttf|otf|ttc)$' || true)
+    if [ -n "$bad" ]; then echo "$bad"; exit 1; fi
+else
+    echo "ci: SKIPPED: git can't read this checkout (a worktree made on Windows, run from WSL?): run it from a clone, or on GitHub"
+    if [ -n "$GITHUB_ACTIONS" ]; then exit 1; fi
+    skipped=' but one (above)'
+fi
+echo "ci: every check passed$skipped"

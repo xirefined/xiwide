@@ -37,7 +37,7 @@ matrices, not the game's scenes.
 | `windower/xiwide/xiwide.lua`, `windower/MANIFEST` | Windower's entry, and the list of files in Windower's zip. |
 | `tests/test.c` | The device test, with the game's code mapped at its own address. It runs on Windows' Direct3D 8 and on the game's DXVK. |
 | `tests/test_render_call.c` | The suite's test of `render_call.h` on a vtable of its own (xihdui's copy): no loop under another hook, a call with no frame never made, a call taken as its time ran out waited for. `build.sh` runs it on Windows. |
-| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and `/xw` and `//xw` start with the build running and when it loaded (and `//xw report` writes the build and the status to `report.txt`). |
+| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and the messages are short on both loaders: one line at load, `/xw` and `//xw` at most 6 lines starting with the build running and when it loaded, the projection counts and the screen's shape in `status all`, help one line, the author xirefined (and `//xw report` writes the build and the status to `report.txt`). |
 | `tools/unpack.py` | Unpacks `FFXiMain.dll`'s LZSS-packed code for the device test. |
 | `build.sh` | Builds both DLLs and the test, and runs the test against the game's code. |
 | `install.ps1` | Builds, tests and copies the addon into Ashita (and Windower, with `-Windower` or `XIWIDE_WINDOWER`), stamped with this checkout's build. |
@@ -158,7 +158,9 @@ letters) is untouched without either asking the other. Nothing passes between th
   and Ashita (`XIWIDE_ASHITA`). Without the game the build fails, so it never passes untested: `XIREFINED_CI=1` skips
   the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
 - `bash tools/ci.sh` runs what needs no game: both DLLs compile, the Lua checks, the Python parses, nothing that must
-  not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`).
+  not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`). The last check needs
+  git: where git can't read the checkout (a worktree made on Windows, run from WSL) it says it skipped, and on GitHub
+  that fails.
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide` (`-Windower <folder>`: Windower's
   build into Windower's as well), as this checkout's build
   (`python tools\xiver.py build`, below): the DLLs are named with it and the installed entries stamped with it.
