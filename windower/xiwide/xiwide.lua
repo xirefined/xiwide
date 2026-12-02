@@ -41,18 +41,18 @@ local function save_on(v)
 end
 
 local function status()
-    local s = N.stats(13);
+    local s = N.stats(14);
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
     say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
-    say(('The 3D picture in the screen\'s shape is %s%s. The game asked for %.3f (Config\'s setting, if loaded), the screen is %.3f; %d projections built for the screen, %d corrected at the graphics card; the camera %s.')
-        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[12], s[6], s[9], s[2], s[10] == 1 and 'found' or 'not found'));
+    say(('The 3D picture in the screen\'s shape is %s%s. The screen is %.3f, the game asked for %.3f (Config\'s setting, if loaded); %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card; the camera %s.')
+        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[13], s[12], s[9], s[7] > 0 and ' (0: the game already asked for it)' or ' (its builder not found)', s[2], s[10] == 1 and 'found' or 'not found'));
 end
 
 -- //xw report: what a bug report needs, in report.txt beside the addon, as the suite's other addons write theirs on
 -- Windower (the suite's xireport.lua, Ashita's /xw report, needs ffi). The same lines as Ashita's report: numbers
 -- only, no paths or names.
 local function report()
-    local s = N.stats(13);
+    local s = N.stats(14);
     local f = io.open(dir .. '\\report.txt', 'w');
     if (f == nil) then return 'Could not write report.txt.'; end
     f:write(('xiwide %s on Windower 4, loaded at %s\n'):format(_addon.version, loaded_at));
@@ -60,7 +60,7 @@ local function report()
         ('xiwide: %s%s'):format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or ''),
         ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
-        ('the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[12], s[5], s[6]),
+        ('the screen %.3f; the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[13], s[12], s[5], s[6]),
         ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     }) do f:write(l, '\n'); end
     f:close();

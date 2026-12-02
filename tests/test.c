@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
     GetXf held = (GetXf)gx0;   // (the device's own GetTransform: what it holds, past xiwide's hook)
     D3DVIEWPORT8 vp0;
     IDirect3DDevice8_GetViewport(dev, &vp0);
-    double st[16] = { 0 };   // (xiwide_stats writes 13: room to spare, as its comment asks)
+    double st[16] = { 0 };   // (xiwide_stats writes 14: room to spare, as its comment asks)
     // the calls to xiwide's builder in the game's code
     #define SITES(n) do { uint8_t* t_ = (uint8_t*)builder(); n = 0; for (uint8_t* q_ = base + 0x1000; q_ < base + 0x500000; q_++) \
         if (*q_ == 0xE8 && q_ + 5 + *(int32_t*)(q_ + 1) == t_) n++; } while (0)
@@ -114,6 +114,7 @@ int main(int argc, char** argv) {
         float a = (float)vp0.Width / vp0.Height, f2f0 = *(float*)(fakecam + 0x2f0);
         stats(st);
         CHECK(cg && st[10] == 1 && fabsf(f2f0 - 1.0f / (0.5f * a)) < 1e-4f, "the camera's field made the screen's shape: 1 / (0.5 * %g) = %g (%g writes)", a, f2f0, st[11]);
+        CHECK(fabs(st[13] - a) < 1e-4, "the screen's shape in the stats: %g (%g)", st[13], a);
     }
     // at the device: a perspective projection for a square screen (m11 = m22) made the screen's shape
     D3DMATRIX p = { 0 };

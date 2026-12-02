@@ -71,7 +71,7 @@ local function set(v, nosave)
     return v and 'The 3D picture in the shape of the screen (remembered).' or 'The 3D picture in the game\'s own shape (remembered).';
 end
 
-local stats = ffi.new('double[13]');
+local stats = ffi.new('double[14]');
 local function lines()
     lib.xiwide_stats(stats);
     local s = stats;
@@ -79,7 +79,7 @@ local function lines()
         ('xiwide: %s'):format(on and 'on' or 'off'),
         ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
-        ('the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[12], s[5], s[6]),
+        ('the screen %.3f; the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[13], s[12], s[5], s[6]),
         ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     };
 end
@@ -88,8 +88,8 @@ local function status()
     local s = stats;
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
     say(('xiwide %s running, loaded at %s.'):format(addon.version, loaded_at));
-    say(('The 3D picture in the screen\'s shape is %s: %d projections built for the screen by the game%s, %d corrected at the graphics card; the game asked for %.3f, the screen is %.3f (/xw on or off).')
-        :format(on and 'on' or 'off', s[9], s[7] > 0 and '' or ' (its builder not found)', s[2], s[12], s[6]));
+    say(('The 3D picture in the screen\'s shape is %s: the screen is %.3f, the game asked for %.3f; %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card (/xw on or off).')
+        :format(on and 'on' or 'off', s[13], s[12], s[9], s[7] > 0 and ' (0: the game already asked for it)' or ' (its builder not found)', s[2]));
 end
 
 -- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one

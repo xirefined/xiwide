@@ -63,7 +63,9 @@ the version comes from git, and a commit in between names the second run's files
 - Only perspective projections into a target of the screen's shape with a depth buffer are changed: the shadows' square
   projection and the 2D stay as they are. A change to which draws are corrected is checked with captures of the scenes
   it touches (the world, the character creator, the shadows).
-- What xihdui reshapes itself is left to it (the two talk through `xw_aspect` and `xw_shapes`; xihdui's `docs/PROTOCOL.md`).
+- Only perspective projections change, never the 2D, so xihdui's HD interface is left as it is with no call between
+  them. `xw_aspect` and `xw_shapes` say what xiwide does, for any addon; none calls them today (TECHNICAL.md, "xihdui
+  and other addons").
 - One addon on two loaders: the Ashita entry and the Windower entry stay alike; a function the DLL gives the Lua is in
   both `addon/xiwide.lua`'s ffi declarations and `src/windower/lua_module.c`. What Windower gets is plain Lua 5.1.
 - An image of the game's code (`unpack.py` makes one) is never committed, uploaded or pasted.

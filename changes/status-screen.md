@@ -1,0 +1,2 @@
+- `/xw` (`//xw` on Windower) says your screen's shape, not the last corrected viewport's (0 before the first one), and says that 0 projections rebuilt means the game already asked for the right shape.
+- The README says xiwide was measured on 16:9 screens only, and that it changes only the 3D picture, so xihdui's HD interface is untouched.

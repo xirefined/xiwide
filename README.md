@@ -9,7 +9,7 @@ GitHub once a day for a newer version
 
 The game draws some scenes for a different screen shape and stretches them to fit yours. On a widescreen monitor, the
 character creator is drawn for an old 4:3 screen, a third too wide. The world and the character select screen are
-about 5% too wide. xiwide draws them in your screen's shape instead.
+about 5% too wide (on a 16:9 screen). xiwide draws them in your screen's shape instead.
 
 ## What you get
 
@@ -23,6 +23,8 @@ about 5% too wide. xiwide draws them in your screen's shape instead.
 
 - [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/). Nothing else.
 - Tested with the game's own graphics (Direct3D 8) and with DXVK, a replacement for it that players use.
+- Measured on 16:9 screens. Other shapes (ultrawide, 16:10, 4:3) and a background resolution of another shape than
+  your window are untested: reports welcome.
 - Windows. Linux and Wine: untested.
 - Like every addon that changes the game, it's outside Square Enix's terms of service: use it at your own risk.
   Private servers have their own rules for addons, so check yours first.
@@ -102,7 +104,7 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
 - **Ashita's `aspect` addon:** xiwide replaces it, so take its line out of your Ashita script. `aspect` sets one of
   the camera's values from your window size, and the picture can still come out the wrong shape. xiwide sets that
   value and the rest of the picture's shape from the screen's real shape.
-- **xihdui:** works together. Where xihdui already reshapes something in its HD drawing, xiwide leaves it alone.
+- **xihdui:** works together. xiwide changes only the 3D picture, so xihdui's HD interface is untouched.
 - **Windower's Config plugin** has its own aspect ratio setting (AdjustAspectRatio). xiwide corrects the picture
   whatever that setting is; `//xw` says what Config left the game asking for.
 

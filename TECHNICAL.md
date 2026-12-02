@@ -6,6 +6,13 @@ from captures on a 2560x1440 (16:9) screen: the character creator's scene (about
 character select screen's scene is built by the same camera as the world (1.686); with xiwide on it is 1.778 there,
 its shadow pass keeps its square projection, and no texture matrix carries a projection.
 
+Every measurement so far is on 16:9 screens (2560x1440 and 3840x2160), with the world drawn into a surface of the
+screen's shape. Other screen shapes (21:9, 32:9, 16:10, 4:3) and a background resolution of another shape than the
+window (a square one, or twice the window) are untested: whether the device-side correction then applies (it does only
+for targets of the screen's shape), whether it and the builder's ever both correct one projection, and whether the
+game's culling follows the wider view are open. The device test runs on a 320x240 (4:3) device with stand-in
+matrices, not the game's scenes.
+
 ## Map
 
 ### Contents
@@ -13,7 +20,7 @@ its shadow pass keeps its square projection, and no texture matrix carries a pro
 - [How it works](#how-it-works) says what xiwide changes, at the game's builder and at the device, and on which thread.
 - [The camera's own aspect value](#the-cameras-own-aspect-value) explains the camera field xiwide sets to match the
   screen.
-- [Talking with xihdui](#talking-with-xihdui) lists the exports the two DLLs use to ask each other what they reshape.
+- [xihdui and other addons](#xihdui-and-other-addons): why xiwide and xihdui need not talk, and the exports that say what xiwide does.
 - [Build and test](#build-and-test) gives the commands that build, test, install and pack it.
 - [Releases](#releases) explains versions, change files and how a release is made on GitHub.
 - [The hook chain](#the-hook-chain) says how xiwide's hooks share the device with the suite's other DLLs.
@@ -22,7 +29,7 @@ its shadow pass keeps its square projection, and no texture matrix carries a pro
 
 | Path | What lives there |
 |---|---|
-| `src/xiwide.c` | The fix itself. It points the game's perspective builder at xiwide's, sets the camera's field, hooks the device, turns off at the next frame after Ashita's unload, and exports `xw_aspect` and `xw_shapes` for xihdui. |
+| `src/xiwide.c` | The fix itself. It points the game's perspective builder at xiwide's, sets the camera's field, hooks the device, turns off at the next frame after Ashita's unload, and exports `xw_aspect` and `xw_shapes` (what it does, for other addons; none calls them today). |
 | `src/windower/lua_module.c`, `src/windower/luacore.def` | Windower's build of the same code, as a Lua C module that runs on and off at the next `Present`. Built only into `xiwide-<version>-windower.dll`. |
 | `src/xi_chain.c`, `src/xi_find.h` | The suite's hook chain and pattern search (xihdui's copies). |
 | `addon/xiwide.lua` | Ashita's entry. It loads the DLL, keeps on or off in `xiwide.cfg`, turns on at the first frame and queues commands for the next. |
@@ -124,13 +131,14 @@ zone change) is kept as the game's, and put back when xiwide is turned off. Ashi
 field each frame from the window size in the boot configuration, with a factor that left the world at 1.686 on a
 1.778 screen: not needed with xiwide.
 
-## Talking with xihdui
+## xihdui and other addons
 
-xihdui reshapes some things itself in its HD drawing (its title screen's pictures, its letters). The two DLLs ask
-each other by exports, no file or setting between them:
+xiwide changes only perspective projections, never the 2D, so xihdui's HD interface (its title screen's pictures, its
+letters) is untouched without either asking the other. Nothing passes between them: no call, file or setting.
 
 - xiwide exports `float xw_aspect(void)` (the screen shape it projects for, width / height; 0 when off) and
-  `int xw_shapes(const char* what)` (1 for what it reshapes now: `"3d"`).
+  `int xw_shapes(const char* what)` (1 for what it reshapes now: `"3d"`), for any addon that wants to know what it
+  does. No addon calls them today, xihdui included; the device test checks them.
 - xihdui exports `int xh_shapes(const char* what)`: 1 for what it reshapes itself (`"title"`, `"glyphs"`). xiwide
   reshapes only the 3D picture, never those, so it does not ask (until 0.3.2 it had the lookup, never used).
 

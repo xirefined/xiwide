@@ -132,9 +132,10 @@ static void CameraBack(void) {
     g_cam = NULL; g_cam_have = 0;
 }
 
-// --- talking with xihdui ---
-// xiwide reshapes the 3D picture only. xihdui reshapes its own HD title screen and letters, and asks xiwide what it
-// does (xw_aspect, xw_shapes) to fit them; xiwide asks xihdui nothing.
+// --- what xiwide does, for other addons ---
+// xiwide reshapes the 3D picture only: perspective projections, never the 2D, so xihdui's HD interface is untouched
+// without either asking the other. These two say what xiwide does, for any addon that wants to know; none calls them
+// today (xihdui included), and xiwide asks no other addon anything.
 EXPORT float xw_aspect(void) { return g_on ? g_bb_aspect : 0.0f; }   // the screen shape xiwide projects for; 0 off
 EXPORT int xw_shapes(const char* what) {                              // 1 for what xiwide reshapes now
     if (!g_on || !what) return 0;
@@ -360,9 +361,10 @@ EXPORT int xiwide_later_pending(void) { return g_later != 0; }   // (the tests)
 // m22 / m11 (the shape it projected for), [6] the viewport's last width / height, [7] the game's builder's calls
 // pointed at xiwide's (0: it was not found), [8] projections it built, [9] of them given the screen's aspect, [10] the
 // camera found, [11] its field set, [12] the aspect the game last asked its builder for, before xiwide's (what it
-// would draw without xiwide; the shadows' 1 left out) (pass at least 13 doubles)
+// would draw without xiwide; the shadows' 1 left out), [13] the screen's shape (its back buffer's width / height; 0
+// before the first look: [6] is only the last corrected viewport's) (pass at least 14 doubles)
 EXPORT void xiwide_stats(double* out) {
     out[0] = g_on; out[1] = g_seen; out[2] = g_fixed; out[3] = g_asis; out[4] = g_again; out[5] = g_game_ratio; out[6] = g_vp_ratio;
     out[7] = g_ncall; out[8] = g_built; out[9] = g_built_fixed; out[10] = g_cam_global != NULL; out[11] = g_cam_writes;
-    out[12] = g_asked;
+    out[12] = g_asked; out[13] = g_bb_aspect;
 }

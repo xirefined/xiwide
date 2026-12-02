@@ -21,8 +21,8 @@ local function first_line_ok(said, who)
     check(#said >= 2, who .. ': the status follows it');
 end
 
--- The stats the DLL fills (13 values: what /xw reports)
-local function fill(t) for i = 0, 12 do t[i] = 0; end t[6] = 1.778; t[12] = 1.778; end
+-- The stats the DLL fills (14 values: what /xw reports)
+local function fill(t) for i = 0, 13 do t[i] = 0; end t[6] = 1.778; t[12] = 1.686; t[13] = 1.778; end
 
 -- Ashita: the addon table, its events, chat, ffi (the DLL), the suite's update and report
 do
@@ -50,6 +50,7 @@ do
     events.d3d_present();   -- (the command made at the next frame)
     check(e.blocked, 'Ashita: /xw is taken');
     first_line_ok(said, 'Ashita /xw');
+    check((said[2] or ''):find('the screen is 1.778, the game asked for 1.686', 1, true) ~= nil, 'Ashita /xw: the screen\'s shape and the one the game asked for, not the last viewport\'s');
     said = {};
     events.command({ command = '/xw status' }); events.d3d_present();
     first_line_ok(said, 'Ashita /xw status');
@@ -72,6 +73,7 @@ do
     events.prerender();
     events['addon command']();
     first_line_ok(said, 'Windower //xw');
+    check((said[2] or ''):find('The screen is 1.778, the game asked for 1.686', 1, true) ~= nil, 'Windower //xw: the screen\'s shape and the one the game asked for');
     said = {};
     events['addon command']('status');
     first_line_ok(said, 'Windower //xw status');
@@ -86,7 +88,7 @@ do
     io.open = real_open;
     local text = table.concat(wrote);
     check(path == 'none\\report.txt', 'Windower //xw report: report.txt in the addon\'s folder (got ' .. tostring(path) .. ')');
-    check(text:find('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' on Windower 4') ~= nil and text:find('the game asked its builder for 1.778', 1, true) ~= nil,
+    check(text:find('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' on Windower 4') ~= nil and text:find('the screen 1.778; the game asked its builder for 1.686', 1, true) ~= nil,
           'Windower //xw report: the build and the status in it');
     check((said[1] or ''):find('report.txt', 1, true) ~= nil, 'Windower //xw report: says where it is');
     package.loadlib = saved; _G.windower, _G._addon = nil, nil;

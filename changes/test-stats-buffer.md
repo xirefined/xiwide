@@ -1,1 +1,1 @@
-- For contributors: the device test gives xiwide_stats room for all 13 numbers it writes (it had 12: the last one went past the end).
+- For contributors: the device test gives xiwide_stats room for all the numbers it writes (it had room for 12 of 13: the last went past the end).
