@@ -35,10 +35,18 @@ wdll="$out/xiwide-$ver-windower.dll"
 i686-w64-mingw32-dlltool -d "$here/src/windower/luacore.def" -l "$out/libluacore.a" -D LuaCore.dll
 $cc -O2 -msse2 -mfpmath=sse -Wall -shared -static-libgcc -s -Wl,--no-insert-timestamp -o "$wdll" "$here/src/xiwide.c" "$here"/src/windower/*.c "$out/libluacore.a" -Wl,--kill-at
 $cc -O2 -Wall -o "$out/test.exe" "$here/tests/test.c" -lm
+# the suite's render-thread calls (src/render_call.h) on a vtable of their own: no game, no device
+$cc -O1 -Wall -I"$here/src" -o "$out/test_render_call.exe" "$here/tests/test_render_call.c"
 echo "built build/xiwide-$ver.dll and xiwide-$ver-windower.dll"
 [ $notest = 1 ] && exit 0
 win() { if command -v wslpath >/dev/null; then wslpath -w "$1"; else echo "$1"; fi; }   # test.exe is a Windows program
 bad=0
+if command -v wslpath >/dev/null || [ "$OS" = Windows_NT ]; then   # (a Windows program: WSL or Windows runs it)
+    "$out/test_render_call.exe" > "$out/test_render_call.log" 2>&1 || bad=1
+    grep -E "FAIL|all passed" "$out/test_render_call.log" || true
+else
+    echo "not on Windows: the render call test skipped"
+fi
 game="$XIWIDE_GAME"
 img="$out/game/FFXiMain.unpacked.bin"
 if [ -n "$game" ] && [ -f "$game/FFXiMain.dll" ]; then

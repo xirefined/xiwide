@@ -1,0 +1,3 @@
+- Windower: xiwide no longer switches on or off from Windower's own thread when a frame is slow. Before, a switch that waited more than 0.3 seconds for a frame (zoning, a minimised window) was made there anyway, beside the game's drawing, which could crash the game with DXVK. Now it is always made on the thread that draws; with no frame, `//xw on` or `//xw off` is made at the next frame the game draws.
+- Windower: unloading xiwide turns it off at the next frame, as on Ashita, rather than waiting for one.
+- For contributors: the render-thread calls are the suite's shared `src/render_call.h` with its test `tests/test_render_call.c` (from xihdui's `tools/suite.py sync`); `build.sh` builds and runs the test.
