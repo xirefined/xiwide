@@ -12,7 +12,7 @@ Bug reports, screenshots of something drawn the wrong shape, fixes and ideas are
 ## Bugs and ideas
 
 On Ashita, `/xw report` copies what a bug report needs; paste it into a [new issue](https://github.com/xirefined/xiwide/issues/new/choose).
-On Windower, paste what `//xw` says instead. Ideas have a form there too.
+On Windower, `//xw report` writes it to `addons\xiwide\report.txt`: attach that file. Ideas have a form there too.
 
 ## Code
 

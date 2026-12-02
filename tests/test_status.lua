@@ -75,6 +75,20 @@ do
     said = {};
     events['addon command']('status');
     first_line_ok(said, 'Windower //xw status');
+    -- //xw report: report.txt beside the addon, the build and the status lines in it (the file stood in for)
+    local real_open, wrote, path = io.open, {}, nil;
+    io.open = function (p, m)
+        if (m == 'w') then path = p; return { write = function (_, ...) for _, v in ipairs({ ... }) do wrote[#wrote + 1] = v; end end, close = function () end }; end
+        return real_open(p, m);
+    end
+    said = {};
+    events['addon command']('report');
+    io.open = real_open;
+    local text = table.concat(wrote);
+    check(path == 'none\\report.txt', 'Windower //xw report: report.txt in the addon\'s folder (got ' .. tostring(path) .. ')');
+    check(text:find('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' on Windower 4') ~= nil and text:find('the game asked its builder for 1.778', 1, true) ~= nil,
+          'Windower //xw report: the build and the status in it');
+    check((said[1] or ''):find('report.txt', 1, true) ~= nil, 'Windower //xw report: says where it is');
     package.loadlib = saved; _G.windower, _G._addon = nil, nil;
 end
 

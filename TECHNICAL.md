@@ -29,7 +29,7 @@ its shadow pass keeps its square projection, and no texture matrix carries a pro
 | `addon/xiupdate.lua`, `addon/xireport.lua` | The suite's update check and bug report. |
 | `windower/xiwide/xiwide.lua`, `windower/MANIFEST` | Windower's entry, and the list of files in Windower's zip. |
 | `tests/test.c` | The device test, with the game's code mapped at its own address. It runs on Windows' Direct3D 8 and on the game's DXVK. |
-| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and `/xw` and `//xw` start with the build running and when it loaded. |
+| `tests/run.sh`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tests/test_status.lua` | The Lua checks. Every file loads, Windower's files are plain Lua 5.1, the bug report does what its test says, and `/xw` and `//xw` start with the build running and when it loaded (and `//xw report` writes the build and the status to `report.txt`). |
 | `tools/unpack.py` | Unpacks `FFXiMain.dll`'s LZSS-packed code for the device test. |
 | `build.sh` | Builds both DLLs and the test, and runs the test against the game's code. |
 | `install.ps1` | Builds, tests and copies the addon into Ashita (and Windower, with `-Windower` or `XIWIDE_WINDOWER`), stamped with this checkout's build. |

@@ -10,6 +10,7 @@
 *                        the game itself asked for
 *   //xw on | off        the 3D picture in the screen's shape / in the game's own (remembered in xiwide.cfg; on by
 *                        default)
+*   //xw report          what a bug report needs, in report.txt in this folder (no names in it)
 *
 * Windower's Config plugin has an aspect ratio setting of its own (AdjustAspectRatio): //xw says what shape the game
 * asked for, which is what Config left it at.
@@ -45,6 +46,25 @@ local function status()
     say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s%s. The game asked for %.3f (Config\'s setting, if loaded), the screen is %.3f; %d projections built for the screen, %d corrected at the graphics card; the camera %s.')
         :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or '', s[12], s[6], s[9], s[2], s[10] == 1 and 'found' or 'not found'));
+end
+
+-- //xw report: what a bug report needs, in report.txt beside the addon, as the suite's other addons write theirs on
+-- Windower (the suite's xireport.lua, Ashita's /xw report, needs ffi). The same lines as Ashita's report: numbers
+-- only, no paths or names.
+local function report()
+    local s = N.stats(13);
+    local f = io.open(dir .. '\\report.txt', 'w');
+    if (f == nil) then return 'Could not write report.txt.'; end
+    f:write(('xiwide %s on Windower 4, loaded at %s\n'):format(_addon.version, loaded_at));
+    for _, l in ipairs({
+        ('xiwide: %s%s'):format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or ''),
+        ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
+        ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
+        ('the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[12], s[5], s[6]),
+        ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
+    }) do f:write(l, '\n'); end
+    f:close();
+    return 'What a bug report needs is in Windower\\addons\\xiwide\\report.txt (no names in it). Attach it to the issue.';
 end
 
 -- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one (one the game still
@@ -97,5 +117,6 @@ windower.register_event('addon command', function (cmd)
         if (on) then N.on(false); end
         on = false;
         say('The 3D picture in the game\'s own shape (remembered).');
-    else say('//xiwide (or //xw): on, off, status.'); end
+    elseif (cmd == 'report') then say(report());
+    else say('//xiwide (or //xw): on, off, status, report.'); end
 end);
