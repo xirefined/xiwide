@@ -299,7 +299,7 @@ EXPORT int xiwide(void* dev, int on) {
 // is gone once it has unloaded, but this DLL stays (pinned once on), so off is handed to it: render_later (the suite's
 // render_call.h) turns it off at the next frame, with no one waiting (a wait could hold the thread that holds the
 // addon's Lua while Ashita's own Present runs that Lua). A load settles a waiting off first, this DLL's and any other
-// xiwide-*.dll's. (Windower's switches, which wait for their frame: xiwide_render_call below, from lua_module.c.)
+// xiwide-*.dll's. (Windower's switches, posted to their frame, nothing waiting: xiwide_switch below.)
 static void off_run(void* dev) { xiwide(dev, 0); }
 static rc_job_t g_off = RC_JOB(off_run, NULL);
 // the addon unloading: off handed to the next frame (1); no device: nothing is hooked on one, off made here (0); 2 if
@@ -311,9 +311,32 @@ EXPORT int xiwide_later(void* dev) {
 }
 // this DLL's off still waiting, made now (on the thread that draws)
 EXPORT int xiwide_settle_own(void) { return render_settle(&g_off); }
-// Windower's switches (lua_module.c): run(ctx) made on the thread that draws at the next frame, the caller waiting; 0
-// if no frame came in ms (then not made)
-int xiwide_render_call(void* dev, void (*run)(void*), void* ctx, int ms) { return render_call(dev, run, ctx, ms); }
+// Windower's switch (lua_module.c's on()): posted to the next frame, made there, nothing waiting for it (render_post).
+// Windower's Lua thread must never wait for a frame: its render thread may be waiting, in Windower's own hook, for that
+// thread to take an event, and a wait held both until it ran out (frames of exactly 5 s at zone changes, 2026-12-01).
+// So on() is asked at each of its frames until the switch is made: -1 while it is not (posted, or its frame not come),
+// then xiwide()'s answer. A switch posted before the addon unloaded (xiwide_switch_forget) is not made.
+typedef struct { void* dev; int on, r; LONG gen; } Switch;
+static rc_post_t* g_sw;              // the switch posted, its answer not taken yet
+static volatile LONG g_sw_gen;       // (one more at each unload and load: what was posted before is not made)
+static void switch_run(void* p) { Switch* s = (Switch*)p; s->r = s->gen == g_sw_gen ? xiwide(s->dev, s->on) : -1; }
+EXPORT int xiwide_switch(void* dev, int on) {
+    if (g_sw) {
+        if (!render_post_done(g_sw)) return -1;
+        Switch* s = (Switch*)render_post_data(g_sw);
+        int r = s->r, was = s->on;
+        render_post_free(g_sw); g_sw = NULL;
+        if (was == on && r != -1) return r;   // (-1: not made, posted before an unload: posted again)
+    }
+    rc_post_t* p = render_post_new(sizeof(Switch));
+    if (!p) return -1;
+    Switch* s = (Switch*)render_post_data(p);
+    s->dev = dev; s->on = on; s->r = -1; s->gen = g_sw_gen;
+    if (!render_post(dev, p, switch_run, 1)) { render_post_free(p); return -1; }
+    g_sw = p;
+    return -1;
+}
+EXPORT void xiwide_switch_forget(void) { InterlockedIncrement(&g_sw_gen); }
 // the addon loading, at its first frame: a waiting off made now, this DLL's and any other xiwide DLL's in the game (a
 // reload to another version loads a DLL of another name; the old one's late off would take the new one's place in
 // the chains and the game's builder). The number made.

@@ -1,0 +1,2 @@
+- Windower: `//xw on` and `//xw off` can no longer freeze the game for a few seconds. xiwide's Lua waited for the game's next frame while the game could be waiting for that same Lua, and neither moved until the wait ran out. Now the switch is handed to the next frame and xiwide's reply comes once it is made.
+- For contributors: `src/render_call.h` and `tests/test_render_call.c` from xihdui (render_post); the Windower switch is `xiwide_switch` (posted, asked again each frame), checked in `tests/test.c`.

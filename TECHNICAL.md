@@ -51,9 +51,9 @@ matrices, not the game's scenes.
 
 - **Invariant:** the Lua never touches the device, and on and off (`xiwide()` in `src/xiwide.c`) run only on the
   thread that draws. On Ashita, `addon/xiwide.lua` calls them in `d3d_present`, and hands the unload's off to a
-  `Present` hook of the DLL's own (`xiwide_later`). On Windower, `src/windower/lua_module.c` runs them in its own
-  `Present` hook while the Lua waits, and the unload's off at the next frame (`xiwide_later`), as on Ashita. The one
-  exception is an off asked with no device at all.
+  `Present` hook of the DLL's own (`xiwide_later`). On Windower, `src/windower/lua_module.c` posts them to the next
+  `Present` (`xiwide_switch`) and the Lua never waits for them, and the unload's off is made at the next frame
+  (`xiwide_later`), as on Ashita. The one exception is an off asked with no device at all.
 - **Invariant:** the game's code is found by its bytes, never by an address. The builder and the camera's global come
   from patterns (`kPersp`, `kCamera`) through `xi_find`, which takes one only when it is in the game's code exactly
   once. The builder's calls are found by scanning the code for calls to it. If the builder is not found, its calls are
@@ -101,12 +101,14 @@ matrices, not the game's scenes.
   first (`xi_chain_first`), and never where xiwide's hook is in the chain already.
 - **On Windower, on the render thread:** Windower runs its addons' Lua on a thread of its own while the game draws,
   and the device is not made for two threads. So the Windower module (`src/windower/lua_module.c`) makes on and off
-  at the next `Present`, on the thread that draws, while the Lua waits (`src/render_call.h`, the suite's shared copy).
-  A `Present` hook of its own goes on top for the call and comes off after it. When another hook went over it
-  meanwhile, it is left in, passing through, and never put in twice. A switch is never made on the Lua thread: with no
-  frame in 2 seconds (a minimised window, a loading screen that stalls, Windower holding the game) it is not made, and
-  `windower/xiwide/xiwide.lua` tries the switch wanted again at each frame until it is. The unload hands off to the DLL
-  (`xiwide_later`), as on Ashita: Windower may hold the game while it unloads an addon.
+  at the next `Present`, on the thread that draws (`xiwide_switch`: `render_post` of `src/render_call.h`, the suite's
+  shared copy). A `Present` hook of its own goes on top for the call and comes off after it. When another hook went
+  over it meanwhile, it is left in, passing through, and never put in twice. A switch is never made on the Lua thread,
+  and the Lua never waits for it: Windower's render thread may be waiting, in Windower's own hook, for that thread to
+  take an event, and a wait held both until it ran out (frames of exactly 5 s at zone changes, 2026-12-01). `on()`
+  answers -1 until the switch is made, and `windower/xiwide/xiwide.lua` asks again at each frame, saying a command's
+  reply once it is. The unload hands off to the DLL (`xiwide_later`), as on Ashita: Windower may hold the game while it
+  unloads an addon; a switch posted before it is not made.
 - **On Ashita, on the render thread too:** Ashita runs an addon's load, unload and commands on the thread the command
   came on, not the one drawing (2026-11-30: thread 42716 against 35420); only `d3d_present` comes on the drawing
   thread. So `addon/xiwide.lua` turns on at the first `d3d_present` after loading and queues a command for the next
