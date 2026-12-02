@@ -84,7 +84,7 @@ windower.register_event('load', function ()
     if (open == nil) then
         local f = io.open(path, 'rb');
         if (f == nil) then
-            say(dll_name .. ' is missing. Extract the whole release zip over the addon folder (the DLL goes beside xiwide.lua), then //lua reload xiwide.');
+            say(dll_name .. ' is missing. Extract the whole release zip into the Windower folder (it puts the DLL in addons\\xiwide, beside xiwide.lua), then //lua reload xiwide.');
         else
             f:close();
             say(dll_name .. ' could not be loaded (' .. tostring(err) .. '). If your antivirus quarantined or blocked it, allow it, then //lua reload xiwide.');
