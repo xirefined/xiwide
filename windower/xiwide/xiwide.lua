@@ -95,16 +95,18 @@ windower.register_event('load', function ()
     want = read_on();
 end);
 
--- on() is made on the thread that draws at the game's next frame (src/windower/lua_module.c), never on Windower's own
--- thread: 1 done, 0 no device yet, -1 no frame came in 2 seconds (not made). So the switch wanted is tried at each frame
--- until it is made: the game's device may not be there yet when Windower loads the addon, and a command may come while
--- the game draws no frame.
+-- on() is posted to the thread that draws and made at the game's next frame (src/windower/lua_module.c), never on
+-- Windower's own thread, and this Lua never waits for it (Windower's render thread may be waiting for this thread to
+-- take an event: a wait held both for 5 s at zone changes, 2026-12-01). It answers -1 until it is made, then 1 done or
+-- 0 no device yet. So the switch wanted is asked at each frame until it is made, and a command's reply is said then.
+local told = nil;                    -- (a command's reply, said once its switch is made)
 local function switch()
     local r = N.on(want);
     if (r ~= -1) then on = want and r == 1; end
+    if (told ~= nil and on == want) then say(told); told = nil; end
 end
 windower.register_event('prerender', function ()
-    if (N ~= nil and want ~= on) then switch(); end
+    if (N ~= nil and (want ~= on or told ~= nil)) then switch(); end
 end);
 
 -- (the game's own projection and camera value back at the next frame, no one waiting: Windower may hold the game while
@@ -119,12 +121,12 @@ windower.register_event('addon command', function (cmd)
     if (cmd == '' or cmd == 'status') then status();
     elseif (cmd == 'on') then
         want = true; save_on(true);
+        told = 'The 3D picture in the shape of the screen (remembered).';
         switch();
-        say(on and 'The 3D picture in the shape of the screen (remembered).' or 'On as soon as the game draws with its graphics (remembered).');
     elseif (cmd == 'off') then
         want = false; save_on(false);
-        if (on) then switch(); end
-        say(on and 'Off as soon as the game draws a frame (remembered).' or 'The 3D picture in the game\'s own shape (remembered).');
+        told = 'The 3D picture in the game\'s own shape (remembered).';
+        switch();
     elseif (cmd == 'report') then say(report());
     else say('//xiwide (or //xw): on, off, status, report.'); end
 end);

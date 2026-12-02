@@ -25,26 +25,23 @@ extern lua_Integer luaL_optinteger(lua_State* L, int narg, lua_Integer def);
 int xiwide(void* dev, int on);       // xiwide.c
 void xiwide_stats(double* out);
 int xiwide_later(void* dev);
-int xiwide_render_call(void* dev, void (*run)(void*), void* ctx, int ms);
+int xiwide_switch(void* dev, int on);
+void xiwide_switch_forget(void);
 #include "../xi_find.h"                // (xi_device: the game's device, found in its own code)
 
 // --- on and off are made on the game's render thread. Windower runs its addons' Lua on a thread of its own while the
 // game draws, and the game's device is not made for two threads: xiwide's switch hooks the device's vtable, and off
-// reads and sets the device's projection. So the switch is handed to the next Present and made there while the Lua
-// waits (xiwide_render_call: the suite's render_call.h). It is never made here: with no frame in SWITCH_MS (a
-// minimised window, a loading screen that stalls, Windower holding the game) on() answers -1, and the addon tries
-// again at its next frame. With no device it is 0, as nothing can be switched yet.
-#define SWITCH_MS 2000
-typedef struct { void* dev; int on, r; } Switch;
-static void switch_run(void* p) { Switch* s = (Switch*)p; s->r = xiwide(s->dev, s->on); }
+// reads and sets the device's projection. So the switch is posted to the next Present and made there (xiwide_switch:
+// the suite's render_call.h), never here, and the Lua never waits for it (Windower's render thread may be waiting for
+// the Lua). on() answers -1 until it is made, and the addon asks again at each of its frames. With no device it is 0,
+// as nothing can be switched yet.
 static int l_on(lua_State* L) {
-    Switch s = { xi_device(NULL), lua_toboolean(L, 1), 0 };
-    if (!s.dev) s.r = 0;
-    else if (!xiwide_render_call(s.dev, switch_run, &s, SWITCH_MS)) s.r = -1;
-    lua_pushinteger(L, s.r);
+    void* dev = xi_device(NULL);
+    lua_pushinteger(L, dev ? xiwide_switch(dev, lua_toboolean(L, 1)) : 0);
     return 1;
 }
-static int l_later(lua_State* L) { lua_pushinteger(L, xiwide_later(xi_device(NULL))); return 1; }
+// the unload: off at the next frame, no one waiting; a switch posted before it is not made
+static int l_later(lua_State* L) { xiwide_switch_forget(); lua_pushinteger(L, xiwide_later(xi_device(NULL))); return 1; }
 static int l_stats(lua_State* L) {
     double v[16] = { 0 };
     int n = (int)luaL_optinteger(L, 1, 13);
@@ -59,6 +56,7 @@ static const luaL_Reg FUNCS[] = { { "on", l_on }, { "later", l_later }, { "stats
 
 // package.loadlib(<this DLL>, 'luaopen_xiwide')(): the functions, as a table
 __declspec(dllexport) int luaopen_xiwide(lua_State* L) {
+    xiwide_switch_forget();          // (a new Lua state: a switch the last one posted and did not see made is not)
     luaL_register(L, "xiwide", FUNCS);
     return 1;
 }

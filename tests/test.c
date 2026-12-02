@@ -201,6 +201,24 @@ int main(int argc, char** argv) {
         CHECK(r == 1 && s >= 1 && pending() == 0 && dvt[sx] == sx0, "unload: a load first settles it at once (off made)");
         IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
         CHECK(dvt[15] == pres && settle && settle() == 0, "unload: its hook out at the next Present; nothing left to settle");
+        // Windower's switch: posted, nothing waiting (-1 until made), made at the next Present; one posted before an
+        // unload (forget) is not made
+        typedef int (*SwitchFn)(void*, int); typedef void (*VoidFn)(void);
+        SwitchFn sw = (SwitchFn)GetProcAddress(m, "xiwide_switch"); VoidFn forget = (VoidFn)GetProcAddress(m, "xiwide_switch_forget");
+        int a = sw ? sw(dev, 1) : 0, b = sw ? sw(dev, 1) : 0;
+        CHECK(a == -1 && b == -1 && dvt[sx] == sx0, "switch: posted at once, not made before its frame");
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
+        int c = sw ? sw(dev, 1) : 0;   // (each answer taken once: CHECK evaluates its test twice)
+        CHECK(c == 1 && dvt[sx] != sx0, "switch: made at the Present, its answer taken after");
+        c = sw ? sw(dev, 0) : 0;
+        CHECK(c == -1, "switch off: posted");
+        if (forget) forget();
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
+        c = sw ? sw(dev, 0) : 0;
+        CHECK(c == -1 && dvt[sx] != sx0, "switch posted before an unload: not made (asked again: posted again)");
+        IDirect3DDevice8_Present(dev, NULL, NULL, NULL, NULL);
+        c = sw ? sw(dev, 0) : 0;
+        CHECK(c == 1 && dvt[sx] == sx0 && dvt[15] == pres, "switch off: made at the next Present, the hook out (%d, %d, %d)", c, dvt[sx] == sx0, dvt[15] == pres);
     }
     // a hook without the chain protocol put in above xiwide's (an Ashita plugin's): off leaves xiwide's in, passing
     // through; on again must not place it a second time (it would be in the chain twice, calling itself: a hang)
