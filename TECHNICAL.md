@@ -158,7 +158,9 @@ letters) is untouched without either asking the other. Nothing passes between th
   and Ashita (`XIWIDE_ASHITA`). Without the game the build fails, so it never passes untested: `XIREFINED_CI=1` skips
   the device test on purpose (GitHub's runner sets it), and `--no-test` only builds.
 - `bash tools/ci.sh` runs what needs no game: both DLLs compile, the Lua checks, the Python parses, nothing that must
-  not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`).
+  not be shared. GitHub runs it on every push and pull request (`.github/workflows/checks.yml`). The last check needs
+  git: where git can't read the checkout (a worktree made on Windows, run from WSL) it says it skipped, and on GitHub
+  that fails.
 - `.\install.ps1` builds, tests and copies the addon into Ashita's `addons\xiwide` (`-Windower <folder>`: Windower's
   build into Windower's as well), as this checkout's build
   (`python tools\xiver.py build`, below): the DLLs are named with it and the installed entries stamped with it.
