@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
     GetXf held = (GetXf)gx0;   // (the device's own GetTransform: what it holds, past xiwide's hook)
     D3DVIEWPORT8 vp0;
     IDirect3DDevice8_GetViewport(dev, &vp0);
-    double st[12] = { 0 };
+    double st[16] = { 0 };   // (xiwide_stats writes 13: room to spare, as its comment asks)
     // the calls to xiwide's builder in the game's code
     #define SITES(n) do { uint8_t* t_ = (uint8_t*)builder(); n = 0; for (uint8_t* q_ = base + 0x1000; q_ < base + 0x500000; q_++) \
         if (*q_ == 0xE8 && q_ + 5 + *(int32_t*)(q_ + 1) == t_) n++; } while (0)
