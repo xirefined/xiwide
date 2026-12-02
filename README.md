@@ -37,9 +37,9 @@ about 5% too wide (on a 16:9 screen). xiwide draws them in your screen's shape i
    Assets, not the green Code button.
 2. Extract it into your Ashita folder, the one with `ashita-cli.exe` in it (on HorizonXI: `HorizonXI\Game`). The files
    land in `addons\xiwide`.
-3. In game, type `/addon load xiwide`.
-4. Check it works: `/xw` says the version running and when it loaded, whether xiwide is on, and what it has
-   corrected.
+3. In game, type `/addon load xiwide`. It says its version and whether it's on.
+4. Check it works: `/xw` says the version running and when it loaded, whether xiwide is on, and anything that isn't
+   working.
 
 Optional: to load it every time, add `/addon load xiwide` to your Ashita script. That's the `.txt` file in Ashita's
 `scripts` folder that your launcher profile runs (often `default.txt`). To load the whole suite, see
@@ -49,9 +49,9 @@ Optional: to load it every time, add `/addon load xiwide` to your Ashita script.
 
 1. Download `xiwide-<version>-windower.zip` from [Releases](https://github.com/xirefined/xiwide/releases).
 2. Extract it into your Windower folder, the one with `Windower.exe` in it. The files land in `addons\xiwide`.
-3. In game, type `//lua load xiwide`.
-4. Check it works: `//xw` says the version running and when it loaded, whether xiwide is on, and what it has
-   corrected.
+3. In game, type `//lua load xiwide`. It says its version and whether it's on.
+4. Check it works: `//xw` says the version running and when it loaded, whether xiwide is on, and anything that isn't
+   working.
 
 Optional: to load it every time, add `lua load xiwide` to `Windower\scripts\init.txt`.
 
@@ -70,12 +70,14 @@ Type `/xiwide` or `/xw` on Ashita, `//xiwide` or `//xw` on Windower.
 
 | Command | What it does |
 |---|---|
-| `/xw` or `/xw status` | Says the version running and when it loaded (`xiwide 0.4.0 running, loaded at 10:41:07.`), then whether xiwide is on, and what it has corrected |
+| `/xw` or `/xw status` | Says the version running and when it loaded (`xiwide 0.4.0 running, loaded at 10:41:07.`), then whether xiwide is on, and anything that isn't working |
+| `/xw status all` | The same, then what a bug report needs: your screen's shape and the shape the game asked for, and how many projections it has rebuilt and corrected |
 | `/xw on` / `off` | Turns the correction on (the default) or off. Remembered |
 | `/xw report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
 | `/xw update on` / `off` / `now` | Turns the daily check for a newer release on or off, or checks at once. `/xw update` says whether it's on |
 
-On Windower, `//xw`, `//xw status`, `//xw on`, `//xw off` and `//xw report` work. There's no update check there.
+On Windower, `//xw`, `//xw status`, `//xw status all`, `//xw on`, `//xw off` and `//xw report` work. There's no update
+check there.
 
 ## Settings
 
@@ -106,7 +108,7 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
   value and the rest of the picture's shape from the screen's real shape.
 - **xihdui:** works together. xiwide changes only the 3D picture, so xihdui's HD interface is untouched.
 - **Windower's Config plugin** has its own aspect ratio setting (AdjustAspectRatio). xiwide corrects the picture
-  whatever that setting is; `//xw` says what Config left the game asking for.
+  whatever that setting is; `//xw status all` says what Config left the game asking for.
 
 ## Troubleshooting
 
@@ -115,17 +117,18 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
 - **"`xiwide-<version>.dll` is missing"** (on Windower, `xiwide-<version>-windower.dll`): the zip was only partly
   extracted, or your antivirus removed the DLL. Extract the whole zip into your Ashita or Windower folder again. It puts
   the DLL in `addons\xiwide`, beside `xiwide.lua`. Then reload.
-- **"... could not be loaded":** your antivirus may have quarantined or blocked the DLL. Restore it, add an exception
+- **"Couldn't load `xiwide-<version>.dll`":** your antivirus may have quarantined or blocked the DLL. Restore it, add an exception
   for `addons\xiwide`, then reload.
 - **Things at the very edges of the screen appear late:** the game still decides what to draw for its own, narrower
   view. Report where it happens (below).
 - **After a game update:** most updates don't stop xiwide, since it finds the code it needs wherever an update moves
-  it. When it can't, `/xw` says so, and it still corrects the picture on its way to the graphics card.
+  it. When it can't, `/xw` says "Partly on" and what wasn't found, and it still corrects the picture on its way to the
+  graphics card.
 - **To report a problem:** type `/xw report`, open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose)
   and paste it: on Ashita it's on the clipboard. On Windower, type `//xw report` and attach `addons\xiwide\report.txt`
   instead. On Ashita the report
   holds the versions, your graphics setup and what xiwide has done; on Windower, xiwide's version and what it has done.
-  Neither holds paths or names. It needs the DLL: if `/xw` says **"`xiwide-<version>.dll` is not loaded."**, fix that
+  Neither holds paths or names. It needs the DLL: if `/xw` says **"Couldn't run that: `xiwide-<version>.dll` is not loaded"**, fix that
   first (above), or describe the problem in the issue with xiwide's message.
 
 ## Uninstall
