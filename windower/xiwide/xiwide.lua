@@ -45,7 +45,7 @@ local function status()
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
     say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s%s. The screen is %.3f, the game asked for %.3f (Config\'s setting, if loaded); %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card; the camera %s.')
-        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or (on and not want) and ' (off at the game\'s next frame)' or '', s[13], s[12], s[9], s[7] == 0 and ' (its builder not found)' or s[9] == 0 and ' (0: the game already asked for it)' or '', s[2], s[10] == 1 and 'found' or 'not found'));
+        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or (on and not want) and ' (off at the game\'s next frame)' or '', s[13], s[12], s[9], not on and '' or s[7] == 0 and ' (its builder not found)' or s[9] == 0 and ' (0: the game already asked for it)' or '', s[2], s[10] == 1 and 'found' or 'not found'));
 end
 
 -- //xw report: what a bug report needs, in report.txt beside the addon, as the suite's other addons write theirs on

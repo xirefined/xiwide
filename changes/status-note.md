@@ -1,1 +1,2 @@
 - `/xw` says "0: the game already asked for it" only when no projection was rebuilt (it followed any count).
+- `/xw` no longer says "its builder not found" while xiwide is switched off (the builder isn't called then).
