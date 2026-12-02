@@ -89,7 +89,7 @@ local function status()
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
     say(('xiwide %s running, loaded at %s.'):format(addon.version, loaded_at));
     say(('The 3D picture in the screen\'s shape is %s: the screen is %.3f, the game asked for %.3f; %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card (/xw on or off).')
-        :format(on and 'on' or 'off', s[13], s[12], s[9], s[7] > 0 and ' (0: the game already asked for it)' or ' (its builder not found)', s[2]));
+        :format(on and 'on' or 'off', s[13], s[12], s[9], s[7] == 0 and ' (its builder not found)' or s[9] == 0 and ' (0: the game already asked for it)' or '', s[2]));
 end
 
 -- older versions' DLLs in the folder (a reload loads only this version's): deleted when not this one

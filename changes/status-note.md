@@ -1,0 +1,1 @@
+- `/xw` says "0: the game already asked for it" only when no projection was rebuilt (it followed any count).
