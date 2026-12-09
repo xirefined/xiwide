@@ -16,8 +16,9 @@ shape, but not exactly: on a 16:9 screen they come out about 5% too wide. xiwide
 shape and leaves the height alone, so nothing is cut off. The interface, the menus and characters' shadows aren't
 touched.
 
-It has been tested on 16:9 screens, on Windows, with the game's Direct3D 8 and with DXVK. Ultrawide, 16:10 and 4:3
-screens, and Linux or Wine, aren't tested yet.
+It has been tested on Windows, in a window, at 16:9, 4:3 and 21:9, with Ashita and with Windower. 16:9 was tested
+with both the game's Direct3D 8 and DXVK, the other two shapes with DXVK only. Not tested yet: 16:10 and 32:9, full
+screen at any shape but 16:9, a real ultrawide monitor, and Linux or Wine.
 
 ## Requirements
 

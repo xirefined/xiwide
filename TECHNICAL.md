@@ -6,12 +6,14 @@ from captures on a 2560x1440 (16:9) screen: the character creator's scene (about
 character select screen's scene is built by the same camera as the world (1.686); with xiwide on it is 1.778 there,
 its shadow pass keeps its square projection, and no texture matrix carries a projection.
 
-Every measurement so far is on 16:9 screens (2560x1440 and 3840x2160), with the world drawn into a surface of the
-screen's shape. Other screen shapes (21:9, 32:9, 16:10, 4:3) and a background resolution of another shape than the
-window (a square one, or twice the window) are untested: whether the device-side correction then applies (it does only
-for targets of the screen's shape), whether it and the builder's ever both correct one projection, and whether the
-game's culling follows the wider view are open. The device test runs on a 320x240 (4:3) device with stand-in
-matrices, not the game's scenes.
+The measurements above are on 16:9 screens (2560x1440 and 3840x2160), with the world drawn into a surface of the
+screen's shape. 4:3 (1920x1440) and 21:9 (3440x1440) were checked in game too, in a window, on both loaders, with DXVK:
+the game asked for the screen's shape on Ashita (1.333 and 2.389), and Windower's Config asked for 1.264 and 2.265,
+which xiwide rebuilt to 1.333 and 2.389; characters came out round. 16:10, 32:9, full screen at those shapes, the
+game's own Direct3D 8 at them, and a background resolution of another shape than the window (a square one, or twice
+the window) are untested: whether the device-side correction then applies (it does only for targets of the screen's
+shape), whether it and the builder's ever both correct one projection, and whether the game's culling follows the
+wider view are open. The device test runs on a 320x240 (4:3) device with stand-in matrices, not the game's scenes.
 
 ## Map
 
