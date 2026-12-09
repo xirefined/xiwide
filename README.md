@@ -1,27 +1,20 @@
 # xiwide
 
-Fixes FINAL FANTASY XI's stretched 3D picture on wide screens, so characters and buildings are their right width.
+Fixes FINAL FANTASY XI's stretched 3D picture on wide screens.
 
-| Before | After |
-|---|---|
-| ![Screenshot of the character creator without xiwide: the Mithra and the hills are a third too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-before.jpg) | ![Screenshot of the character creator with xiwide: the Mithra at her right width, with more of the hills showing at the sides](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-after.jpg) |
+| | Before | After |
+|---|---|---|
+| Character creator | ![Screenshot of the character creator without xiwide: the Mithra and the hills are a third too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-before.jpg) | ![Screenshot of the character creator with xiwide: the Mithra at her right width, with more of the hills showing at the sides](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-after.jpg) |
+| Character select | ![Screenshot of the character select screen without xiwide: the character and the mountains are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-before.jpg) | ![Screenshot of the character select screen with xiwide: the character at her right width](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-after.jpg) |
+| The world | ![Screenshot of Bastok Markets without xiwide: the square and the people in it are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-before.jpg) | ![Screenshot of Bastok Markets with xiwide: the same view at its right width, a little more showing at each side](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-after.jpg) |
 
-The character creator on a 16:9 screen.
+All on a 16:9 screen.
 
-<details>
-<summary>The character select screen and the world</summary>
-
-| Before | After |
-|---|---|
-| ![Screenshot of the character select screen without xiwide: the character and the mountains are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-before.jpg) | ![Screenshot of the character select screen with xiwide: the character at her right width](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-after.jpg) |
-| ![Screenshot of Bastok Markets without xiwide: the square and the people in it are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-before.jpg) | ![Screenshot of Bastok Markets with xiwide: the same view at its right width, a little more showing at each side](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-after.jpg) |
-
-</details>
-
-On a widescreen monitor the character creator is drawn for an old 4:3 screen, so everything in it is a third too wide.
-The world and the character select screen are about 5% too wide on a 16:9 screen. xiwide corrects the width for any
-screen shape and leaves the height alone, so nothing is cut off. The interface, the menus and characters' shadows
-aren't touched.
+The game's 3D picture doesn't match a wide screen. The character creator is drawn for a 4:3 screen, so on a
+16:9 screen everything in it is a third too wide. The world and the character select screen do follow your screen's
+shape, but not exactly: on a 16:9 screen they come out about 5% too wide. xiwide corrects the width for any screen
+shape and leaves the height alone, so nothing is cut off. The interface, the menus and characters' shadows aren't
+touched.
 
 It has been tested on 16:9 screens, on Windows, with the game's Direct3D 8 and with DXVK. Ultrawide, 16:10 and 4:3
 screens, and Linux or Wine, aren't tested yet.
