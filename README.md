@@ -73,9 +73,10 @@ xiwide has one setting, on or off (on by default), kept in `addons\xiwide\xiwide
 
 ## Works with
 
+xiwide is part of [xirefined](https://github.com/xirefined), a set of FFXI addons.
+
 <!-- xirefined:load (the same in every xirefined README; xihdui's tools/suite.py checks it) -->
-This addon is part of [xirefined](https://github.com/xirefined), a set of FFXI addons that all work together. If you use
-several, load them in this order.
+The xirefined addons all work together. If you use several, load them in this order.
 
 On Ashita, in your Ashita script, right after `/load addons` (xihdui first, so the title screen doesn't flicker):
 
