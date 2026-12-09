@@ -2,7 +2,21 @@
 
 Fixes FINAL FANTASY XI's stretched 3D picture on wide screens, so characters and buildings are their right width.
 
-<!-- screenshots: the maintainer adds them here (taken by hand; none generated) -->
+| Before | After |
+|---|---|
+| ![Screenshot of the character creator without xiwide: the Mithra and the hills are a third too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-before.jpg) | ![Screenshot of the character creator with xiwide: the Mithra at her right width, with more of the hills showing at the sides](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/creator-after.jpg) |
+
+The character creator on a 16:9 screen.
+
+<details>
+<summary>The character select screen and the world</summary>
+
+| Before | After |
+|---|---|
+| ![Screenshot of the character select screen without xiwide: the character and the mountains are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-before.jpg) | ![Screenshot of the character select screen with xiwide: the character at her right width](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/select-after.jpg) |
+| ![Screenshot of Bastok Markets without xiwide: the square and the people in it are about 5% too wide](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-before.jpg) | ![Screenshot of Bastok Markets with xiwide: the same view at its right width, a little more showing at each side](https://raw.githubusercontent.com/xirefined/xiwide/main/docs/images/world-after.jpg) |
+
+</details>
 
 On a widescreen monitor the character creator is drawn for an old 4:3 screen, so everything in it is a third too wide.
 The world and the character select screen are about 5% too wide on a 16:9 screen. xiwide corrects the width for any
