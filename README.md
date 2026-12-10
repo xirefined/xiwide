@@ -23,6 +23,8 @@ screen at any shape but 16:9, a real ultrawide monitor, and Linux or Wine.
 ## Requirements
 
 - [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/).
+- Not needed with [VanaCore](https://github.com/CatsAndBoats/VanaCore) 0.9.48 or later: with its `aspect` setting at
+  `auto`, VanaCore makes the same fix itself, in the world and in the character creator.
 - Like every addon that changes the game, it's outside Square Enix's terms of service: use it at your own risk.
   Private servers have their own rules for addons, so check yours first.
 
