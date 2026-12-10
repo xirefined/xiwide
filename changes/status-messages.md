@@ -1,0 +1,4 @@
+- `/xw status` is shorter: one line for each part, and a hint only when something needs doing.
+- `/xw on` says `On: the 3D picture fits your screen.`
+- `/xw all` is the same as `/xw status all`. `/xw status` followed by anything but `all` says `/xw status takes all, or nothing.`
+- `/xw status all` and `/xw report` write each detail as a short `label: values` line.

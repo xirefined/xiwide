@@ -10,7 +10,11 @@ local function check(ok, what)
 end
 local function short(said, n, who)
     check(#said >= 1 and #said <= n, who .. ': 1 to ' .. n .. ' lines, not ' .. #said);
-    for _, l in ipairs(said) do check(#l <= 160, who .. ': a short line, not: ' .. l); end
+    for _, l in ipairs(said) do check(#l <= 80, who .. ': a short line, not: ' .. l); end
+end
+-- status all: the detail for bug reports, no line over about 100 characters
+local function long(said, who)
+    for _, l in ipairs(said) do check(#l <= 100, who .. ': no line over 100 characters, not: ' .. l); end
 end
 local function has(said, text)
     for _, l in ipairs(said) do if (l:find(text, 1, true) ~= nil) then return true; end end
@@ -26,7 +30,7 @@ local function stamped(path, line)
 end
 local function first_line_ok(said, who)
     local l = said[1] or '(nothing said)';
-    local t = l:match('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' running, loaded at (%d%d:%d%d:%d%d)%.$');
+    local t = l:match('^' .. STAMP:gsub('%.', '%%.') .. ', loaded at (%d%d:%d%d)%.$');
     check(t ~= nil, who .. ': the first line says the build and when it loaded, not: ' .. l);
     check(#said >= 2, who .. ': the status follows it');
 end
@@ -63,8 +67,8 @@ do
     check(e.blocked, 'Ashita: /xw is taken');
     first_line_ok(said, 'Ashita /xw');
     short(said, 6, 'Ashita /xw');
-    check(has(said, 'On: the 3D picture is in your screen\'s shape.'), 'Ashita /xw: says it is on');
-    check(not has(said, 'the screen is'), 'Ashita /xw: the numbers only in /xw status all');
+    check(has(said, 'On: the 3D picture fits your screen.'), 'Ashita /xw: says it is on');
+    check(not has(said, 'aspect: '), 'Ashita /xw: the numbers only in /xw status all');
     said = {};
     events.command({ command = '/xw status' }); events.d3d_present();
     first_line_ok(said, 'Ashita /xw status');
@@ -72,9 +76,17 @@ do
     said = {};
     events.command({ command = '/xw status all' }); events.d3d_present();
     first_line_ok(said, 'Ashita /xw status all');
-    check(has(said, 'the screen is 1.778, the game asked for 1.686'), 'Ashita /xw status all: the screen\'s shape and the one the game asked for, not the last viewport\'s');
-    check(has(said, 'projections rebuilt for the screen\'s shape by the game\'s builder'), 'Ashita /xw status all: the projection counts');
+    check(has(said, 'aspect: the screen 1.778, the game asked its builder for 1.686'), 'Ashita /xw status all: the screen\'s shape and the one the game asked for, not the last viewport\'s');
+    check(has(said, 'picture: on') and has(said, 'builder: not found, 0 built, 0 for the screen'), 'Ashita /xw status all: on, and the projection counts');
     check(has(said, 'at the device: 0 projections'), 'Ashita /xw status all: the report\'s lines');
+    long(said, 'Ashita /xw status all');
+    local n = #said;
+    said = {};
+    events.command({ command = '/xw all' }); events.d3d_present();
+    check(#said == n and has(said, 'picture: on'), 'Ashita /xw all: the same as /xw status all');
+    said = {};
+    events.command({ command = '/xw status x' }); events.d3d_present();
+    check(#said == 1 and said[1] == '/xw status takes all, or nothing.', 'Ashita /xw status x: refused, not: ' .. table.concat(said, ' | '));
     said = {};
     events.command({ command = '/xw nonsense' }); events.d3d_present();
     short(said, 1, 'Ashita /xw help');
@@ -101,8 +113,8 @@ do
     events['addon command']();
     first_line_ok(said, 'Windower //xw');
     short(said, 6, 'Windower //xw');
-    check(has(said, 'On: the 3D picture is in your screen\'s shape.'), 'Windower //xw: says it is on');
-    check(not has(said, 'The screen is'), 'Windower //xw: the numbers only in //xw status all');
+    check(has(said, 'On: the 3D picture fits your screen.'), 'Windower //xw: says it is on');
+    check(not has(said, 'aspect: '), 'Windower //xw: the numbers only in //xw status all');
     said = {};
     events['addon command']('status');
     first_line_ok(said, 'Windower //xw status');
@@ -110,8 +122,16 @@ do
     said = {};
     events['addon command']('status', 'all');
     first_line_ok(said, 'Windower //xw status all');
-    check(has(said, 'The screen is 1.778, the game asked for 1.686'), 'Windower //xw status all: the screen\'s shape and the one the game asked for');
-    check(has(said, 'projections rebuilt for the screen\'s shape by the game\'s builder'), 'Windower //xw status all: the projection counts');
+    check(has(said, 'aspect: the screen 1.778, the game asked its builder for 1.686'), 'Windower //xw status all: the screen\'s shape and the one the game asked for');
+    check(has(said, 'picture: on') and has(said, 'builder: not found, 0 built, 0 for the screen'), 'Windower //xw status all: on, and the projection counts');
+    long(said, 'Windower //xw status all');
+    local n = #said;
+    said = {};
+    events['addon command']('all');
+    check(#said == n and has(said, 'picture: on'), 'Windower //xw all: the same as //xw status all');
+    said = {};
+    events['addon command']('status', 'x');
+    check(#said == 1 and said[1] == '//xw status takes all, or nothing.', 'Windower //xw status x: refused, not: ' .. table.concat(said, ' | '));
     said = {};
     events['addon command']('nonsense');
     short(said, 1, 'Windower //xw help');
@@ -126,7 +146,7 @@ do
     io.open = real_open;
     local text = table.concat(wrote);
     check(path == 'none\\report.txt', 'Windower //xw report: report.txt in the addon\'s folder (got ' .. tostring(path) .. ')');
-    check(text:find('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' on Windower 4') ~= nil and text:find('the screen 1.778; the game asked its builder for 1.686', 1, true) ~= nil,
+    check(text:find('^xiwide ' .. STAMP:gsub('%.', '%%.') .. ' on Windower 4') ~= nil and text:find('aspect: the screen 1.778, the game asked its builder for 1.686', 1, true) ~= nil,
           'Windower //xw report: the build and the status in it');
     check((said[1] or ''):find('report.txt', 1, true) ~= nil, 'Windower //xw report: says where it is');
     package.loadlib = saved; _G.windower, _G._addon = nil, nil;

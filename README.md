@@ -72,7 +72,7 @@ Type `/xiwide` or `/xw` on Ashita, `//xiwide` or `//xw` on Windower.
 | Command | What it does |
 |---|---|
 | `/xw` | The version, when it loaded, and whether xiwide is on |
-| `/xw status all` | The same, plus your screen's shape and the shape the game asked for (for bug reports) |
+| `/xw status all` (or `/xw all`) | The same, plus your screen's shape and the shape the game asked for (for bug reports) |
 | `/xw on` / `off` | Turns xiwide on (the default) or off. Remembered |
 | `/xw report` | Makes a bug report (see [Troubleshooting](#troubleshooting)) |
 | `/xw update on` / `off` / `now` | Turns the daily update check on or off, or checks now. Ashita only |

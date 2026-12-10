@@ -69,8 +69,11 @@ local function set(v, nosave)
     if (lib.xiwide(device(), v and 1 or 0) ~= 1) then return 'Couldn\'t switch: the game has no graphics yet. Try again in a moment.'; end
     on = v;
     if (not nosave) then save_on(v); end
-    return v and 'On: the 3D picture is in your screen\'s shape.' or 'Off: the 3D picture is in the game\'s own shape.';
+    return v and 'On: the 3D picture fits your screen.' or 'Off: the 3D picture is in the game\'s own shape.';
 end
+
+-- a number with no trailing zeros, to 3 places (1.778, 1.5)
+local function num(x) local t = ('%.3f'):format(x):gsub('0+$', ''):gsub('%.$', ''); return t; end
 
 local stats = ffi.new('double[14]');
 local function lines()
@@ -78,27 +81,26 @@ local function lines()
     local s = stats;
     return {
         ('xiwide: %s'):format(on and 'on' or 'off'),
-        ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
+        ('builder: %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (%d calls)'):format(s[7]) or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
-        ('the screen %.3f; the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[13], s[12], s[5], s[6]),
-        ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
+        ('aspect: the screen %s, the game asked its builder for %s'):format(num(s[13]), num(s[12])),
+        ('aspect at the device: projected for %s, the viewport %s'):format(num(s[5]), num(s[6])),
+        ('camera: %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     };
 end
 -- /xw: the build line, then what a player needs (on or off, and what isn't working: a line each). /xw status all adds
--- what a bug report or the maintainer needs, in the words they read (the projection counts, "the screen is"), and the
--- report's lines.
+-- what a bug report or the maintainer needs: on or off with what the counts mean, then the report's lines (short
+-- label: values lines).
 local function status(all)
     lib.xiwide_stats(stats);
     local s = stats;
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
-    say(('xiwide %s running, loaded at %s.'):format(addon.version, loaded_at));
-    say(on and 'On: the 3D picture is in your screen\'s shape. Type /xw off to switch it off.'
-        or 'Off: the 3D picture is in the game\'s own shape. Type /xw on to switch it on.');
-    if (on and s[7] == 0) then say('Partly on: the game\'s projection builder wasn\'t found, so lamp glows may sit off. The picture is still corrected.'); end
+    say(('%s, loaded at %s.'):format(addon.version, loaded_at));
+    say(on and 'On: the 3D picture fits your screen.' or 'Off. Type /xw on to switch it on.');
+    if (on and s[7] == 0) then say('Partly on: the game\'s projection builder wasn\'t found. Lamp glows may sit off.'); end
     if (on and s[10] ~= 1) then say('Partly on: the game\'s camera wasn\'t found. The picture is still corrected.'); end
     if (not all) then return; end
-    say(('The 3D picture in the screen\'s shape is %s: the screen is %.3f, the game asked for %.3f; %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card.')
-        :format(on and 'on' or 'off', s[13], s[12], s[9], not on and '' or s[7] == 0 and ' (its builder not found)' or s[9] == 0 and ' (0: the game already asked for it)' or '', s[2]));
+    say(('picture: %s%s'):format(on and 'on' or 'off', not on and '' or s[7] == 0 and ', the game\'s builder not found' or s[9] == 0 and ', none rebuilt: the game already asked for the screen\'s shape' or ''));
     local l = lines();
     for i = 2, #l do say(l[i]); end   -- (the report's lines; its first, on or off, is said above)
 end
@@ -113,7 +115,7 @@ local function remove_old_dlls()
 end
 
 ashita.events.register('load', 'load_cb', function ()
-    loaded_at = os.date('%H:%M:%S');
+    loaded_at = os.date('%H:%M');
     update.start('xirefined/xiwide');
     local ok, l = pcall(ffi.load, dir .. '\\' .. dll_name);
     if (not ok) then   -- (what a player can do about it: the file missing, or there and refused by Windows)
@@ -135,7 +137,9 @@ ashita.events.register('unload', 'unload_cb', function ()
 end);
 
 local function command(a2, a3)
-    if (a2 == '' or a2 == 'status') then status(a2 == 'status' and a3 == 'all');
+    if (a2 == 'all') then status(true);   -- (/xw all: the same as /xw status all)
+    elseif (a2 == '' or (a2 == 'status' and (a3 == '' or a3 == 'all'))) then status(a2 == 'status' and a3 == 'all');
+    elseif (a2 == 'status') then say('/xw status takes all, or nothing.');
     elseif (a2 == 'on' or a2 == 'off') then say(set(a2 == 'on'));
     elseif (a2 == 'report') then say(report.run({ name = 'xiwide', version = addon.version, dir = dir, lines = lines() }));
     else say('Type /xw on, off, status or report. Every command is in the README\'s Commands.'); end

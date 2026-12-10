@@ -42,33 +42,38 @@ local function save_on(v)
     if (f ~= nil) then f:write(('on=%s\n'):format(v and 'on' or 'off')); f:close(); end
 end
 
+-- a number with no trailing zeros, to 3 places (1.778, 1.5)
+local function num(x) local t = ('%.3f'):format(x):gsub('0+$', ''):gsub('%.$', ''); return t; end
+
 -- The report's lines (the same as Ashita's: numbers only, no paths or names), also said by //xw status all.
 local function lines(s)
     return {
         ('xiwide: %s%s'):format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or ''),
-        ('the game\'s builder %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (' .. s[7] .. ' calls)') or 'not found', s[8], s[9]),
+        ('builder: %s, %d built, %d for the screen'):format(s[7] > 0 and ('found (%d calls)'):format(s[7]) or 'not found', s[8], s[9]),
         ('at the device: %d projections, %d corrected, %d as they were, %d set again'):format(s[1], s[2], s[3], s[4]),
-        ('the screen %.3f; the game asked its builder for %.3f; projected for %.3f at the device, the viewport %.3f'):format(s[13], s[12], s[5], s[6]),
-        ('the camera %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
+        ('aspect: the screen %s, the game asked its builder for %s'):format(num(s[13]), num(s[12])),
+        ('aspect at the device: projected for %s, the viewport %s'):format(num(s[5]), num(s[6])),
+        ('camera: %s, its aspect value set %d times'):format(s[10] == 1 and 'found' or 'not found', s[11]),
     };
 end
 
 -- //xw: the build line, then what a player needs (on or off, and what isn't working: a line each). //xw status all
--- adds what a bug report or the maintainer needs, in the words they read (the projection counts, "The screen is"),
--- and the report's lines.
+-- adds what a bug report or the maintainer needs: on or off with what the counts mean, then the report's lines (short
+-- label: values lines).
 local function status(all)
     local s = N.stats(14);
     -- (the build running, and since when: a screenshot or video checked against a change is of the build that has it)
-    say(('xiwide %s running, loaded at %s.'):format(_addon.version, loaded_at));
+    say(('%s, loaded at %s.'):format(_addon.version, loaded_at));
     if (want and not on) then say('Switching on: waiting for the game\'s graphics.');
-    elseif (on and not want) then say('Switching off at the game\'s next frame.');
-    elseif (on) then say('On: the 3D picture is in your screen\'s shape. Type //xw off to switch it off.');
-    else say('Off: the 3D picture is in the game\'s own shape. Type //xw on to switch it on.'); end
-    if (on and s[7] == 0) then say('Partly on: the game\'s projection builder wasn\'t found, so lamp glows may sit off. The picture is still corrected.'); end
+    elseif (on and not want) then say('Switching off: at the game\'s next frame.');
+    elseif (on) then say('On: the 3D picture fits your screen.');
+    else say('Off. Type //xw on to switch it on.'); end
+    if (on and s[7] == 0) then say('Partly on: the game\'s projection builder wasn\'t found. Lamp glows may sit off.'); end
     if (on and s[10] ~= 1) then say('Partly on: the game\'s camera wasn\'t found. The picture is still corrected.'); end
     if (not all) then return; end
-    say(('The 3D picture in the screen\'s shape is %s%s. The screen is %.3f, the game asked for %.3f (Config\'s setting, if loaded); %d projections rebuilt for the screen\'s shape by the game\'s builder%s, %d corrected at the graphics card; the camera %s.')
-        :format(on and 'on' or 'off', (want and not on) and ' (waiting for the game\'s graphics)' or (on and not want) and ' (off at the game\'s next frame)' or '', s[13], s[12], s[9], not on and '' or s[7] == 0 and ' (its builder not found)' or s[9] == 0 and ' (0: the game already asked for it)' or '', s[2], s[10] == 1 and 'found' or 'not found'));
+    -- (the game asks for Config's setting, if Config is loaded)
+    say(('picture: %s%s%s'):format(on and 'on' or 'off', (want and not on) and ', waiting for the game\'s graphics' or (on and not want) and ', off at the game\'s next frame' or '',
+        not on and '' or s[7] == 0 and ', the game\'s builder not found' or s[9] == 0 and ', none rebuilt: the game already asked for the screen\'s shape' or ''));
     local l = lines(s);
     for i = 2, #l do say(l[i]); end   -- (its first, on or off, is said above)
 end
@@ -95,7 +100,7 @@ local function remove_old_dlls()
 end
 
 windower.register_event('load', function ()
-    loaded_at = os.date('%H:%M:%S');
+    loaded_at = os.date('%H:%M');
     remove_old_dlls();
     local path = windower.addon_path .. dll_name;
     local open, err = package.loadlib(path, 'luaopen_xiwide');
@@ -138,10 +143,13 @@ end);
 windower.register_event('addon command', function (cmd, arg)
     if (N == nil) then say('Couldn\'t run that: ' .. dll_name .. ' is not loaded (the line at load says why).'); return; end
     cmd = (cmd or ''):lower();
-    if (cmd == '' or cmd == 'status') then status(cmd == 'status' and (arg or ''):lower() == 'all');
+    arg = (arg or ''):lower();
+    if (cmd == 'all') then status(true);   -- (//xw all: the same as //xw status all)
+    elseif (cmd == '' or (cmd == 'status' and (arg == '' or arg == 'all'))) then status(cmd == 'status' and arg == 'all');
+    elseif (cmd == 'status') then say('//xw status takes all, or nothing.');
     elseif (cmd == 'on') then
         want = true; save_on(true);
-        told = 'On: the 3D picture is in your screen\'s shape.';
+        told = 'On: the 3D picture fits your screen.';
         switch();
     elseif (cmd == 'off') then
         want = false; save_on(false);
