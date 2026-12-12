@@ -4,7 +4,4 @@ One small file per change, named after it (`shadow-fix.md`), holding the changel
 
     - The shadows keep their square projection on a 21:9 screen too.
 
-Lines only contributors care about start `- For contributors: `. No heading and no version: the files wait here until a
-release, which gathers them into CHANGELOG.md under its version, in the order they came onto main, and deletes them
-([TECHNICAL.md, Releases](../TECHNICAL.md#releases)). `python tools/xiver.py pending` shows what is waiting.
-Nobody edits CHANGELOG.md or `addon.version` by hand, so two changes never collide there.
+Lines only contributors care about start `- For contributors: `. No heading and no version: the files wait here until a release, which gathers them into CHANGELOG.md under its version, in the order they came onto main, and deletes them ([TECHNICAL.md, Releases](../TECHNICAL.md#releases)). `python tools/xiver.py pending` shows what is waiting. Nobody edits CHANGELOG.md or `addon.version` by hand, so two changes never collide there.
