@@ -340,7 +340,7 @@ EXPORT int xiwide_switch(void* dev, int on) {
     if (!p) return -1;
     Switch* s = (Switch*)render_post_data(p);
     s->dev = dev; s->on = on; s->r = -1; s->gen = g_sw_gen;
-    if (!render_post(dev, p, switch_run, 1)) { render_post_free(p); return -1; }
+    if (!render_post(dev, p, switch_run, 1)) { render_post_free(p); render_post_free(p); return -1; }   // (kept: two hold it)
     g_sw = p;
     return -1;
 }
