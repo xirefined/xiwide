@@ -317,9 +317,17 @@ EXPORT int xiwide_settle_own(void) { return render_settle(&g_off); }
 // So on() is asked at each of its frames until the switch is made: -1 while it is not (posted, or its frame not come),
 // then xiwide()'s answer. A switch posted before the addon unloaded (xiwide_switch_forget) is not made.
 typedef struct { void* dev; int on, r; LONG gen; } Switch;
+EXPORT int xiwide_settle(void);
 static rc_post_t* g_sw;              // the switch posted, its answer not taken yet
 static volatile LONG g_sw_gen;       // (one more at each unload and load: what was posted before is not made)
-static void switch_run(void* p) { Switch* s = (Switch*)p; s->r = s->gen == g_sw_gen ? xiwide(s->dev, s->on) : -1; }
+// (on: a waiting off settled first, as Ashita's first frame does: a reload to another version leaves the old DLL's off
+// waiting, and made after this on it would point the game's builder back at the game's own)
+static void switch_run(void* p) {
+    Switch* s = (Switch*)p;
+    if (s->gen != g_sw_gen) { s->r = -1; return; }
+    if (s->on) xiwide_settle();
+    s->r = xiwide(s->dev, s->on);
+}
 EXPORT int xiwide_switch(void* dev, int on) {
     if (g_sw) {
         if (!render_post_done(g_sw)) return -1;

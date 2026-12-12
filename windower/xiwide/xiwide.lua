@@ -135,9 +135,10 @@ windower.register_event('prerender', function ()
 end);
 
 -- (the game's own projection and camera value back at the next frame, no one waiting: Windower may hold the game while
--- it unloads an addon)
+-- it unloads an addon. Asked even when not on yet: later() also drops a switch on posted and not made, which would
+-- otherwise turn xiwide on after the addon is gone)
 windower.register_event('unload', function ()
-    if (N ~= nil and on and N.later() == 2) then say('Couldn\'t switch off at the next frame: the 3D picture stays in your screen\'s shape until xiwide loads again.'); end
+    if (N ~= nil and N.later() == 2 and on) then say('Couldn\'t switch off at the next frame: the 3D picture stays in your screen\'s shape until xiwide loads again.'); end
 end);
 
 windower.register_event('addon command', function (cmd, arg)

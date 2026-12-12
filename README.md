@@ -121,7 +121,7 @@ lua load xikeys
 | Things at the far left and right edges appear a moment late | The game still decides what to draw for its narrower view. Report where it happens. |
 | `/xw` says **"Partly on"** after a game update | xiwide still corrects the picture. Report it, so the update can be handled. |
 
-To report a problem, type `/xw report` and open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose). On Ashita the report is on your clipboard, so paste it in. On Windower, attach `addons\xiwide\report.txt`. The report holds the versions, your graphics setup and xiwide's status, and no paths or names.
+To report a problem, type `/xw report` and open a [new issue](https://github.com/xirefined/xiwide/issues/new/choose). On Ashita the report is on your clipboard, so paste it in. On Windower, attach `addons\xiwide\report.txt`. On Ashita the report holds the versions, your graphics setup and xiwide's status; on Windower, xiwide's version and status. Neither holds paths or names.
 
 ## Uninstall
 

@@ -133,7 +133,8 @@ ashita.events.register('load', 'load_cb', function ()
 end);
 
 ashita.events.register('unload', 'unload_cb', function ()
-    if (lib ~= nil and on) then lib.xiwide_later(device()); end   -- (the game's own projection back, at the next frame)
+    -- (the game's own projection back, at the next frame)
+    if (lib ~= nil and on and lib.xiwide_later(device()) == 2) then say('Couldn\'t switch off at the next frame: the 3D picture stays in your screen\'s shape until xiwide loads again.'); end
 end);
 
 local function command(a2, a3)
@@ -142,7 +143,7 @@ local function command(a2, a3)
     elseif (a2 == 'status') then say('/xw status takes all, or nothing.');
     elseif (a2 == 'on' or a2 == 'off') then say(set(a2 == 'on'));
     elseif (a2 == 'report') then say(report.run({ name = 'xiwide', version = addon.version, dir = dir, lines = lines() }));
-    else say('Type /xw on, off, status or report. Every command is in the README\'s Commands.'); end
+    else say('Type /xw on, off, status, report or update (the README\'s Commands).'); end
 end
 
 ashita.events.register('d3d_present', 'present_cb', function ()

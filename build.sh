@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/xiwide-<version>.dll (32-bit, for FFXI) and the test, then runs the
+# Builds build/xiwide-<version>.dll and xiwide-<version>-windower.dll (32-bit, for FFXI) and the tests, then runs the
 # test against the game's code: the installed FFXiMain.dll unpacked (tools/unpack.py, again when the DLL is newer), on
 # Windows' Direct3D 8 and on the game's DXVK (its d3d8.dll/d3d9.dll beside a copy of the test win the DLL search).
 # The Lua checks are tests/run.sh: every addon file loads, the Windower files (windower/MANIFEST) are plain Lua 5.1,

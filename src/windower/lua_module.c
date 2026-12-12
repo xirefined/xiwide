@@ -3,9 +3,10 @@
 // made from luacore.def at build time; nothing of Windower's is in the repository). Built only into
 // xiwide-<version>-windower.dll (build.sh); the Ashita DLL has none of this.
 //   on(true | false)   xiwide on or off for the game's device (found by xi_device, xi_find.h): 1 done, 0 no device yet,
-//                      -1 not made (the game drew no frame in time)
-//   later()            off at the game's next frame, no one waiting (the unload): 1 asked, 0 no device, 2 not asked
-//   stats(n)           n numbers (at most 16) from xiwide_stats, as a table indexed from 0
+//                      -1 not made yet (posted to the next frame: asked again at the addon's next frame)
+//   later()            off at the game's next frame, no one waiting (the unload; a switch posted and not made is
+//                      dropped): 1 asked, 0 no device, 2 not asked
+//   stats(n)           n numbers (at most 16; 14 if not given) from xiwide_stats, as a table indexed from 0
 #include <windows.h>
 #include <stddef.h>
 
@@ -44,7 +45,7 @@ static int l_on(lua_State* L) {
 static int l_later(lua_State* L) { xiwide_switch_forget(); lua_pushinteger(L, xiwide_later(xi_device(NULL))); return 1; }
 static int l_stats(lua_State* L) {
     double v[16] = { 0 };
-    int n = (int)luaL_optinteger(L, 1, 13);
+    int n = (int)luaL_optinteger(L, 1, 14);
     if (n < 1) n = 1;
     if (n > 16) n = 16;
     xiwide_stats(v);

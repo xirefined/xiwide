@@ -1,0 +1,2 @@
+- Windower: unloading xiwide right after loading it no longer leaves it on, and a reload to a new version always points the game's projection builder at xiwide's.
+- Ashita: says so if switching off at unload could not be handed to the next frame.
