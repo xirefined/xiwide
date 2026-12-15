@@ -3,7 +3,7 @@
 # (build.sh: MinGW, in WSL), then packs two zips for a GitHub release, in build/release/:
 #   xiwide-<version>.zip           Ashita v4's: addons/xiwide/ xiwide.lua, xiupdate.lua, xireport.lua, xiwide-<version>.dll
 #   xiwide-<version>-windower.zip  Windower 4's: addons/xiwide/ the files windower/MANIFEST lists (its DLL among them)
-# each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md (every relative link in them to a file in the zip, or the
+# each with LICENSE, README.md, TECHNICAL.md, CHANGELOG.md, docs/ai.md (every relative link in them to a file in the zip, or the
 # packing stops). Extracted into an Ashita v4 folder or a Windower folder, each lands in addons\xiwide. Publishes
 # nothing. It packs only a release as made (by the "prepare release" workflow: TECHNICAL.md, Releases): nothing waiting
 # in changes/, and the changelog's newest section this version's (tools/xiver.py packable). With XIREFINED_CI set (on
@@ -19,7 +19,8 @@ mkdir -p "$root/build/release"
 python3 - "$root" "$ver" <<'EOF'
 import os, re, sys, zipfile
 root, ver = sys.argv[1:]
-docs = [('LICENSE', 'LICENSE'), ('README.md', 'README.md'), ('TECHNICAL.md', 'TECHNICAL.md'), ('CHANGELOG.md', 'CHANGELOG.md')]
+docs = [('LICENSE', 'LICENSE'), ('README.md', 'README.md'), ('TECHNICAL.md', 'TECHNICAL.md'), ('CHANGELOG.md', 'CHANGELOG.md'),
+        ('docs/ai.md', 'docs/ai.md')]
 ashita = [('addon/xiwide.lua', 'xiwide.lua'), ('addon/xiupdate.lua', 'xiupdate.lua'), ('addon/xireport.lua', 'xireport.lua'),
           (f'build/xiwide-{ver}.dll', f'xiwide-{ver}.dll')]
 windower = []

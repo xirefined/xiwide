@@ -44,7 +44,7 @@ The measurements above are on 16:9 screens (2560x1440 and 3840x2160), with the w
 - **Invariant:** the 2D and the shadows are never reshaped. An orthographic projection passes as it is. The device correction applies only while the target has the screen's shape and a depth buffer. The builder keeps an aspect of 1.
 - **Invariant:** off puts back only what is still xiwide's. The builder's calls get their saved targets back. The camera's field and the device's projection go back only while they still hold what xiwide set, so a value the game set since is kept.
 - **Invariant:** each build's DLL has a name of its own (`xiwide-<version>.dll`, `xiwide-<version>-windower.dll`). Each entry loads only its own version's DLL, and deletes other versions' at load.
-- **Invariant:** the suite's shared files are changed only in xihdui, whose `tools/suite.py` copies them here. They are `src/xi_chain.c`, `src/xi_find.h`, `src/render_call.h`, `tests/test_render_call.c`, `addon/xiupdate.lua`, `addon/xireport.lua`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py` and the three workflows.
+- **Invariant:** the suite's shared files are changed only in xihdui, whose `tools/suite.py` copies them here. They are `src/xi_chain.c`, `src/xi_find.h`, `src/render_call.h`, `tests/test_render_call.c`, `addon/xiupdate.lua`, `addon/xireport.lua`, `tests/lua51_check.lua`, `tests/test_xireport.lua`, `tools/xiver.py`, `tools/test_xiver.py`, `docs/ai.md` and the three workflows.
 
 ## How it works
 

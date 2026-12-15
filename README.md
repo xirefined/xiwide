@@ -30,6 +30,8 @@ The game's 3D picture doesn't match a wide screen. The character creator is draw
 
 It has been tested on Windows, in a window, at 16:9, 4:3 and 21:9, with Ashita and with Windower. 16:9 was tested with both the game's Direct3D 8 and DXVK, the other two shapes with DXVK only. Not tested yet: 16:10 and 32:9, full screen at any shape but 16:9, a real ultrawide monitor, and Linux or Wine.
 
+The code is written by AI (Claude, by Anthropic). The maintainer decides what gets made and what ships. Changes are tested before they ship, and what hasn't been tested yet is listed above. [How AI is used and tested](docs/ai.md)
+
 ## Requirements
 
 - [Ashita v4](https://www.ashitaxi.com/) or [Windower 4](https://www.windower.net/).
@@ -146,4 +148,4 @@ Bug reports and pull requests go to the [repository](https://github.com/xirefine
 
 ## Credits and licence
 
-MIT ([LICENSE](LICENSE)). The code is written with AI (Claude, by Anthropic) and tested in game. No third-party code. How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+MIT ([LICENSE](LICENSE)). The code is written by AI (Claude, by Anthropic). No third-party code. How it works: [TECHNICAL.md](TECHNICAL.md). Changes: [CHANGELOG.md](CHANGELOG.md).
